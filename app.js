@@ -7,7 +7,7 @@
 
 const CARDS_PER_BOOSTER = 5;
 const STORAGE_KEY = "zubraCollection";
-const IMAGE_CACHE_KEY = "zubraImageCache";
+const IMAGE_CACHE_KEY = "zubraImageCacheV2";
 
 const DROP_RATES = {
     Common: 65,
@@ -203,9 +203,162 @@ function slugify(text) {
         .replace(/^-|-$/g, "");
 }
 
+
+// ==========================================
+// IMAGES AUTOMATIQUES ZUBRA
+// ==========================================
+
+// Image de secours intégrée : aucun fichier à télécharger.
+const FALLBACK_IMAGE =
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800">
+            <rect width="100%" height="100%" fill="#17120c"/>
+            <rect x="20" y="20" width="560" height="760"
+                rx="25" fill="none" stroke="#d6a52c" stroke-width="5"/>
+            <text x="50%" y="46%" text-anchor="middle"
+                fill="#d6a52c" font-size="90" font-weight="bold">Z</text>
+            <text x="50%" y="58%" text-anchor="middle"
+                fill="#ffffff" font-size="32">ZUBRA</text>
+            <text x="50%" y="65%" text-anchor="middle"
+                fill="#aaaaaa" font-size="20">IMAGE INDISPONIBLE</text>
+        </svg>
+    `);
+
 function getImagePath() {
-    return "images/default.svg";
+    return FALLBACK_IMAGE;
 }
+
+// Chargement du cache
+try {
+    imageCache =
+        JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY)) || {};
+} catch (error) {
+    imageCache = {};
+}
+
+// Recherche d'une image sur Wikipédia
+async function findCharacterImage(character) {
+    const cached = imageCache[character.id];
+
+    // Cache valide pendant 24 heures
+    if (
+        cached &&
+        typeof cached === "object" &&
+        Date.now() - cached.time < 86400000
+    ) {
+        return cached.url || null;
+    }
+
+    if (imageRequests[character.id]) {
+        return imageRequests[character.id];
+    }
+
+    imageRequests[character.id] = (async () => {
+        try {
+            const query =
+                `"${character.name}" ${character.game}`;
+
+            const params = new URLSearchParams({
+                action: "query",
+                generator: "search",
+                gsrsearch: query,
+                gsrnamespace: "0",
+                gsrlimit: "10",
+                prop: "pageimages",
+                piprop: "thumbnail",
+                pithumbsize: "600",
+                format: "json",
+                origin: "*"
+            });
+
+            const response = await fetch(
+                `https://en.wikipedia.org/w/api.php?${params}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Erreur API Wikipédia");
+            }
+
+            const data = await response.json();
+
+            const pages = Object.values(
+                data.query?.pages || {}
+            );
+
+            // Cherche une page avec une vraie miniature
+            const matchingPage = pages.find(page => {
+                const title = page.title.toLowerCase();
+
+                return (
+                    page.thumbnail?.source &&
+                    title !== character.game.toLowerCase()
+                );
+            });
+
+            const imageUrl =
+                matchingPage?.thumbnail?.source || null;
+
+            // Mémorise le résultat pendant 24 heures
+            imageCache[character.id] = {
+                url: imageUrl,
+                time: Date.now()
+            };
+
+            try {
+                localStorage.setItem(
+                    IMAGE_CACHE_KEY,
+                    JSON.stringify(imageCache)
+                );
+            } catch (error) {
+                console.warn("Cache d'images plein :", error);
+            }
+
+            return imageUrl;
+
+        } catch (error) {
+            console.warn(
+                "Recherche image impossible :",
+                character.name,
+                error
+            );
+
+            return null;
+
+        } finally {
+            delete imageRequests[character.id];
+        }
+    })();
+
+    return imageRequests[character.id];
+}
+
+// Affichage de l'image
+function displayCharacterImage(image, character) {
+    if (!image || !character) return;
+
+    const characterId = character.id;
+
+    image.dataset.characterId = characterId;
+    image.alt = character.name;
+    image.src = FALLBACK_IMAGE;
+    image.loading = "lazy";
+
+    image.onerror = function () {
+        this.onerror = null;
+        this.src = FALLBACK_IMAGE;
+    };
+
+    findCharacterImage(character).then(imageUrl => {
+        if (
+            imageUrl &&
+            image.dataset.characterId === characterId
+        ) {
+            image.src = imageUrl;
+        }
+    });
+}
+
 
 // ==========================================
 // RECHERCHE AUTOMATIQUE DES IMAGES
