@@ -197,36 +197,37 @@ function slugify(text) {
         .replace(/^-|-$/g, "");
 }
 
-function getImagePath(name) {
-    return `images/${slugify(name)}.jpg`;
-}
-
-// CHARGEMENT DES PERSONNAGES
-
 function initializeCharacters() {
     characters = [];
 
-    let globalIndex = 0;
-
     Object.entries(characterLists).forEach(([game, names]) => {
         names.forEach(name => {
-            const rarity = raritySequence[
-                globalIndex % raritySequence.length
-            ];
-
             characters.push({
                 id: `${slugify(game)}-${slugify(name)}`,
                 name: name,
                 game: game,
-                rarity: rarity,
+                rarity: getAssignedRarity(),
                 image: getImagePath(name)
             });
-
-            globalIndex++;
         });
     });
 
     console.log("ZUBRA : personnages chargés :", characters.length);
+}
+
+function getAssignedRarity() {
+    const random = Math.random() * 100;
+    let total = 0;
+
+    for (const [rarity, probability] of Object.entries(DROP_RATES)) {
+        total += probability;
+
+        if (random < total) {
+            return rarity;
+        }
+    }
+
+    return "Common";
 }
 
 // REMPLISSAGE DU FILTRE DES UNIVERS
