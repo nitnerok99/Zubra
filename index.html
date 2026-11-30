@@ -1,37 +1,94 @@
 
-<section class="booster-section">
-    <h1>Zubra</h1>
-    <p>Découvre tes personnages !</p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <div id="booster-container">
-        <div id="booster" class="booster">
-            <span>GOLD PACK</span>
-            <strong>✦</strong>
-        </div>
-    </div>
+    <title>Zubra - Booster</title>
 
-    <button id="open-booster">OUVRIR LE BOOSTER</button>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-    <div id="reveal-container" class="hidden">
-        <div id="card" class="card">
-            <div class="card-back">
-                <span>GOLD</span>
-                <strong>✦</strong>
+<body>
+
+    <main class="app">
+
+        <header class="header">
+            <h1>ZUBRA</h1>
+            <p>COLLECTION DE PERSONNAGES</p>
+        </header>
+
+        <!-- BOOSTER -->
+        <section id="booster-section">
+
+            <div class="booster" id="booster">
+                <div class="booster-content">
+                    <span>EXCLUSIVE</span>
+                    <h2>ZUBRA</h2>
+                    <div class="star">✦</div>
+                    <p>GOLD PACK</p>
+                </div>
             </div>
-            <div class="card-front" id="card-front">
-                <img id="character-image" src="" alt="">
-                <h2 id="character-name"></h2>
-                <span id="character-rarity"></span>
+
+            <button id="open-booster">
+                OUVRIR LE BOOSTER
+            </button>
+
+        </section>
+
+        <!-- RÉVÉLATION DES CARTES -->
+        <section id="reveal-container" class="hidden">
+
+            <p class="reveal-title">DÉCOUVERTE DE TA CARTE</p>
+
+            <div class="card" id="card">
+
+                <div class="card-back">
+                    <span>ZUBRA</span>
+                    <strong>✦</strong>
+                    <small>GOLD COLLECTION</small>
+                </div>
+
+                <div class="card-front">
+
+                    <img id="character-image" src="" alt="">
+
+                    <div class="card-info">
+                        <h2 id="character-name"></h2>
+                        <p id="character-rarity"></p>
+                    </div>
+
+                </div>
+
             </div>
-        </div>
 
-        <button id="next-card">RÉVÉLER LA CARTE</button>
-        <p id="card-counter"></p>
-    </div>
+            <p id="card-counter"></p>
 
-    <div id="finished" class="hidden">
-        <h2>BOOSTER TERMINÉ !</h2>
-        <div id="collection"></div>
-        <button onclick="location.reload()">RECOMMENCER</button>
-    </div>
-</section>
+            <button id="next-card">
+                RÉVÉLER LA CARTE
+            </button>
+
+        </section>
+
+        <!-- FIN DU BOOSTER -->
+        <section id="finished" class="hidden">
+
+            <h2>BOOSTER TERMINÉ</h2>
+
+            <p>Voici les personnages obtenus.</p>
+
+            <div id="collection"></div>
+
+            <button id="restart">
+                OUVRIR UN AUTRE BOOSTER
+            </button>
+
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
