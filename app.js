@@ -58,15 +58,14 @@ Legendary:Mario;Rare:Cappy;Epic:Peach;Rare:Tiara;Mythic:Bowser;Legendary:Pauline
 `
 };
 
-// Création automatique de la liste complète
+// ==========================================
+// CRÉATION DES PERSONNAGES
+// ==========================================
+
 const characters = [];
 
 for (const [game, list] of Object.entries(characterLists)) {
-    const entries = list
-        .trim()
-        .split(";")
-        .map(entry => entry.trim())
-        .filter(Boolean);
+    const entries = list.trim().split(";").map(entry => entry.trim()).filter(Boolean);
 
     for (const entry of entries) {
         const separator = entry.indexOf(":");
@@ -82,7 +81,6 @@ for (const [game, list] of Object.entries(characterLists)) {
     }
 }
 
-// Vérification du nombre de personnages
 console.log("Personnages chargés :", characters.length);
 
 // ==========================================
@@ -90,8 +88,7 @@ console.log("Personnages chargés :", characters.length);
 // ==========================================
 
 function slugify(text) {
-    return text
-        .normalize("NFD")
+    return text.normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "")
@@ -103,18 +100,15 @@ function randomItem(array) {
 }
 
 // ==========================================
-// TIRAGE SELON LES PROBABILITÉS
+// TIRAGE DES CARTES
 // ==========================================
 
 function pickCharacter() {
     const availableRarities = Object.entries(DROP_RATES)
-        .filter(([rarity]) =>
-            characters.some(character => character.rarity === rarity)
-        );
+        .filter(([rarity]) => characters.some(character => character.rarity === rarity));
 
     const totalWeight = availableRarities.reduce(
-        (total, [, weight]) => total + weight,
-        0
+        (total, [, weight]) => total + weight, 0
     );
 
     let random = Math.random() * totalWeight;
@@ -137,7 +131,7 @@ function pickCharacter() {
 }
 
 // ==========================================
-// BOOSTERS
+// VARIABLES
 // ==========================================
 
 let currentBooster = [];
@@ -154,6 +148,10 @@ const finishedSection = document.getElementById("finished");
 const nextButton = document.getElementById("next-card");
 const restartButton = document.getElementById("restart");
 
+// ==========================================
+// OUVRIR UN BOOSTER
+// ==========================================
+
 function openBooster() {
     currentBooster = [];
 
@@ -163,15 +161,15 @@ function openBooster() {
 
     currentCardIndex = 0;
 
-    boosterSection.style.display = "none";
-    finishedSection.style.display = "none";
-    revealContainer.style.display = "block";
+    boosterSection.classList.add("hidden");
+    finishedSection.classList.add("hidden");
+    revealContainer.classList.remove("hidden");
 
     showCard();
 }
 
 // ==========================================
-// AFFICHAGE DES CARTES
+// AFFICHER UNE CARTE
 // ==========================================
 
 function showCard() {
@@ -181,6 +179,7 @@ function showCard() {
     const name = document.getElementById("character-name");
     const rarity = document.getElementById("character-rarity");
     const counter = document.getElementById("card-counter");
+    const card = document.getElementById("card");
 
     image.src = character.image;
 
@@ -191,21 +190,15 @@ function showCard() {
 
     name.textContent = character.name;
     rarity.textContent = character.rarity;
+
     counter.textContent =
         `Carte ${currentCardIndex + 1} / ${CARDS_PER_BOOSTER}`;
 
-    rarity.className = "";
-    rarity.classList.add(
-        "rarity-" + character.rarity.toLowerCase()
-    );
+    rarity.className = "rarity-" + character.rarity.toLowerCase();
 
-    const card = document.getElementById("card");
+    card.className = "card rarity-" + character.rarity.toLowerCase();
 
-    if (card) {
-        card.className = "card rarity-" +
-            character.rarity.toLowerCase();
-    }
-
+    // Ajouter la carte à la collection
     const collectionKey = `${character.game}::${character.name}`;
 
     collection[collectionKey] =
@@ -220,8 +213,8 @@ function showCard() {
 
     nextButton.textContent =
         currentCardIndex === CARDS_PER_BOOSTER - 1
-            ? "Terminer"
-            : "Carte suivante";
+            ? "TERMINER"
+            : "CARTE SUIVANTE";
 }
 
 // ==========================================
@@ -244,9 +237,11 @@ function nextCard() {
 // ==========================================
 
 function finishBooster() {
-    revealContainer.style.display = "none";
-    finishedSection.style.display = "block";
-    boosterSection.style.display = "block";
+    revealContainer.classList.add("hidden");
+    boosterSection.classList.add("hidden");
+    finishedSection.classList.remove("hidden");
+
+    displayBoosterResults();
 }
 
 // ==========================================
@@ -254,8 +249,8 @@ function finishBooster() {
 // ==========================================
 
 function displayCollection() {
-    const collectionElement =
-        document.getElementById("collection");
+    const collectionElement = document.getElementById("collection");
+    const countElement = document.getElementById("collection-count");
 
     if (!collectionElement) return;
 
@@ -263,9 +258,17 @@ function displayCollection() {
 
     const entries = Object.entries(collection);
 
+    const totalCards = entries.reduce(
+        (sum, [, quantity]) => sum + Number(quantity || 0), 0
+    );
+
+    if (countElement) {
+        countElement.textContent =
+            `${entries.length} PERSONNAGE${entries.length > 1 ? "S" : ""} • ${totalCards} CARTE${totalCards > 1 ? "S" : ""} AU TOTAL`;
+    }
+
     if (entries.length === 0) {
-        collectionElement.textContent =
-            "Ta collection est vide.";
+        collectionElement.textContent = "Ta collection est vide.";
         return;
     }
 
@@ -279,7 +282,7 @@ function displayCollection() {
         if (!character) return;
 
         const item = document.createElement("div");
-        item.className = "collection-item";
+        item.className = "mini-card";
 
         const image = document.createElement("img");
         image.src = character.image;
@@ -317,57 +320,67 @@ function displayCollection() {
 }
 
 // ==========================================
-// PROBABILITÉS INDIVIDUELLES
+// RÉSULTAT DES 5 CARTES
 // ==========================================
 
-function getCharacterProbability(character) {
-    const rarityCount = characters.filter(
-        item => item.rarity === character.rarity
-    ).length;
+function displayBoosterResults() {
+    const results = document.getElementById("booster-results");
 
-    return DROP_RATES[character.rarity] / rarityCount;
+    if (!results) return;
+
+    results.innerHTML = "";
+
+    currentBooster.forEach(character => {
+        const item = document.createElement("div");
+        item.className = "mini-card";
+
+        const image = document.createElement("img");
+        image.src = character.image;
+        image.alt = character.name;
+
+        image.onerror = function () {
+            this.onerror = null;
+            this.src = "images/default.jpg";
+        };
+
+        const name = document.createElement("p");
+        name.textContent = character.name;
+
+        const game = document.createElement("small");
+        game.textContent = character.game;
+
+        const rarity = document.createElement("small");
+        rarity.textContent = character.rarity;
+
+        item.append(image, name, game, rarity);
+        results.appendChild(item);
+    });
 }
-
-// Exemple :
-// console.log(getCharacterProbability(characters[0]));
 
 // ==========================================
-// ÉVÉNEMENTS
+// ÉVÉNEMENTS DES BOUTONS
 // ==========================================
 
-if (boosterButton) {
-    boosterButton.addEventListener("click", openBooster);
-}
+boosterButton.addEventListener("click", openBooster);
+nextButton.addEventListener("click", nextCard);
+restartButton.addEventListener("click", openBooster);
 
-if (nextButton) {
-    nextButton.addEventListener("click", nextCard);
-}
-
-if (restartButton) {
-    restartButton.addEventListener("click", openBooster);
-}
-
-// Affichage de la collection au démarrage
+// Afficher la collection au démarrage
 displayCollection();
 
-
-/* NAVIGATION ENTRE LES ONGLETS */
+// ==========================================
+// NAVIGATION ENTRE LES ONGLETS
+// ==========================================
 
 const navButtons = document.querySelectorAll(".nav-button");
 const appPages = document.querySelectorAll(".app-page");
 
 navButtons.forEach(button => {
     button.addEventListener("click", () => {
-
         const targetPage = button.dataset.page;
 
-        appPages.forEach(page => {
-            page.classList.remove("active");
-        });
-
-        navButtons.forEach(navButton => {
-            navButton.classList.remove("active");
-        });
+        appPages.forEach(page => page.classList.remove("active"));
+        navButtons.forEach(navButton => navButton.classList.remove("active"));
 
         document.getElementById(targetPage).classList.add("active");
         button.classList.add("active");
@@ -375,7 +388,5 @@ navButtons.forEach(button => {
         if (targetPage === "collection-page") {
             displayCollection();
         }
-
     });
 });
-
