@@ -4,142 +4,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Zubra - Booster</title>
+    <title>ZUBRA - Collection</title>
     <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
 
-    <main class="app">
+<header class="topbar">
+    <div class="logo">ZUBRA</div>
+    <div class="subtitle">ULTIMATE CHARACTER COLLECTION</div>
+</header>
 
-        <!-- ACCUEIL -->
-        <div id="home-page" class="app-page active">
+<main class="app">
 
-            <header class="header">
-                <h1>ZUBRA</h1>
-                <p>COLLECTION DE PERSONNAGES</p>
-            </header>
+    <nav class="navigation">
+        <button class="nav-button active" data-page="home-page">Accueil</button>
+        <button class="nav-button" data-page="collection-page">Collection</button>
+        <button class="nav-button" data-page="market-page">Marché</button>
+    </nav>
 
-            <!-- BOOSTER -->
-            <section id="booster-section">
+    <section id="home-page" class="app-page active">
+        <div class="welcome">
+            <h1>BOOSTER ZUBRA</h1>
+            <p>Ouvre ton booster et découvre tes prochaines cartes.</p>
+        </div>
 
-                <div class="booster" id="booster">
-                    <div class="booster-content">
-                        <span>EXCLUSIVE</span>
-                        <h2>ZUBRA</h2>
-                        <div class="star">✦</div>
-                        <p>GOLD PACK</p>
-                    </div>
+        <div id="booster-section" class="booster-section">
+            <div class="booster" id="booster">
+                <div class="booster-content">
+                    <span class="booster-logo">Z</span>
+                    <h2>ZUBRA</h2>
+                    <p>CHARACTER PACK</p>
+                    <span class="booster-count">5 CARTES</span>
                 </div>
+            </div>
 
-                <button id="open-booster">
-                    OUVRIR LE BOOSTER
-                </button>
+            <button id="open-booster" class="main-button">
+                OUVRIR LE BOOSTER
+            </button>
+        </div>
 
-            </section>
-
-            <!-- RÉVÉLATION DES CARTES -->
-            <section id="reveal-container" class="hidden">
-
-                <p class="reveal-title">DÉCOUVERTE DE TA CARTE</p>
-
-                <div class="card" id="card">
-
+        <div id="reveal-container" class="hidden">
+            <div id="card" class="card">
+                <div class="card-inner">
                     <div class="card-back">
-                        <span>ZUBRA</span>
-                        <strong>✦</strong>
-                        <small>GOLD COLLECTION</small>
+                        <span>Z</span>
+                        <p>ZUBRA</p>
                     </div>
 
                     <div class="card-front">
-                        <img id="character-image" src="" alt="">
-
-                        <div class="card-info">
+                        <div class="card-image-container">
+                            <img id="character-image" src="images/default.jpg" alt="Personnage">
+                        </div>
+                        <div class="card-information">
+                            <span id="character-game"></span>
                             <h2 id="character-name"></h2>
-                            <p id="character-rarity"></p>
+                            <span id="character-rarity"></span>
                         </div>
                     </div>
-
                 </div>
+            </div>
 
-                <p id="card-counter"></p>
-
-                <button id="next-card">
-                    RÉVÉLER LA CARTE
-                </button>
-
-            </section>
-
-            <!-- FIN DU BOOSTER -->
-            <section id="finished" class="hidden">
-
-                <h2>BOOSTER TERMINÉ</h2>
-                <p>Voici les personnages obtenus.</p>
-
-                <div id="booster-results"></div>
-
-                <button id="restart">
-                    OUVRIR UN AUTRE BOOSTER
-                </button>
-
-            </section>
-
+            <p id="card-counter">Carte 1 / 5</p>
+            <button id="next-card" class="main-button">CARTE SUIVANTE</button>
         </div>
 
-        <!-- COLLECTION -->
-        <section id="collection-page" class="app-page">
+        <div id="finished" class="hidden">
+            <h2>BOOSTER TERMINÉ !</h2>
+            <p>Voici les cartes obtenues.</p>
+            <div id="booster-results"></div>
+            <button id="restart" class="main-button">OUVRIR UN AUTRE BOOSTER</button>
+        </div>
 
-            <header class="header">
-                <h1>MA COLLECTION</h1>
-                <p>TOUS TES PERSONNAGES</p>
-            </header>
-
-            <div id="collection-count">
-                0 PERSONNAGE
-            </div>
-
-            <div id="collection"></div>
-
+        <section class="probabilities">
+            <h2>PROBABILITÉS DE DROP</h2>
+            <div class="probability-row"><span>Common</span><b>65 %</b></div>
+            <div class="probability-row"><span>Uncommon</span><b>20 %</b></div>
+            <div class="probability-row"><span>Rare</span><b>9 %</b></div>
+            <div class="probability-row"><span>Epic</span><b>4 %</b></div>
+            <div class="probability-row"><span>Legendary</span><b>1,5 %</b></div>
+            <div class="probability-row"><span>Mythic</span><b>0,5 %</b></div>
         </section>
+    </section>
 
-        <!-- MARCHÉ -->
-        <section id="market-page" class="app-page">
+    <section id="collection-page" class="app-page">
+        <h1>MA COLLECTION</h1>
 
-            <header class="header">
-                <h1>LE MARCHÉ</h1>
-                <p>ACHÈTE ET ÉCHANGE TES PERSONNAGES</p>
-            </header>
+        <div class="collection-stats">
+            <span id="collection-count">0 cartes</span>
+            <span id="collection-unique">0 personnages</span>
+        </div>
 
-            <div class="market-content">
-                <h2>BIENTÔT DISPONIBLE</h2>
-                <p>Le marché ZUBRA arrive prochainement !</p>
-            </div>
+        <input id="collection-search" type="search" placeholder="Rechercher un personnage...">
 
-        </section>
+        <div class="filters">
+            <select id="game-filter">
+                <option value="all">Tous les univers</option>
+            </select>
 
-    </main>
+            <select id="rarity-filter">
+                <option value="all">Toutes les raretés</option>
+                <option value="Common">Common</option>
+                <option value="Uncommon">Uncommon</option>
+                <option value="Rare">Rare</option>
+                <option value="Epic">Epic</option>
+                <option value="Legendary">Legendary</option>
+                <option value="Mythic">Mythic</option>
+            </select>
 
-    <!-- NAVIGATION EN BAS -->
-    <nav class="bottom-nav">
+            <select id="sort-filter">
+                <option value="name">Nom A-Z</option>
+                <option value="rarity">Rareté</option>
+                <option value="quantity">Quantité</option>
+            </select>
+        </div>
 
-        <button class="nav-button active" data-page="home-page">
-            <span class="nav-icon">⌂</span>
-            <span>Accueil</span>
-        </button>
+        <div id="collection" class="cards-grid"></div>
+    </section>
 
-        <button class="nav-button" data-page="collection-page">
-            <span class="nav-icon">▣</span>
-            <span>Collection</span>
-        </button>
+    <section id="market-page" class="app-page">
+        <h1>MARCHÉ</h1>
+        <p class="market-message">Le marché arrivera prochainement.</p>
+    </section>
 
-        <button class="nav-button" data-page="market-page">
-            <span class="nav-icon">🛒</span>
-            <span>Marché</span>
-        </button>
+</main>
 
-    </nav>
-
-    <script src="app.js"></script>
-
+<script src="app.js"></script>
 </body>
 </html>
