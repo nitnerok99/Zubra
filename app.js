@@ -682,33 +682,59 @@ function initializeFilters() {
 // BOUTONS
 // ==========================================
 
+
 function initializeButtons() {
-    document.addEventListener("click", event => {
-        const button = event.target.closest("button");
+    document.addEventListener("click", function (event) {
 
-        if (!button) return;
+        // Navigation
+        const navButton = event.target.closest(".nav-button");
 
-        if (button.dataset.page) {
-            showPage(button.dataset.page);
+        if (navButton) {
+            showPage(navButton.dataset.page);
             return;
         }
 
-        switch (button.id) {
-            case "open-booster":
-                createBooster();
-                break;
+        // Ouvrir le booster
+        if (
+            event.target.closest("#open-booster") ||
+            event.target.closest(".booster")
+        ) {
+            if (document.getElementById("booster-section").classList.contains("hidden")) {
+                return;
+            }
 
-            case "next-card":
-                nextCard();
-                break;
+            createBooster();
+            return;
+        }
 
-            case "restart":
-            case "back-home":
-                goHome();
-                break;
+        // Passer à la carte suivante en cliquant sur la carte
+        if (
+            event.target.closest("#card") &&
+            !document.getElementById("reveal-container").classList.contains("hidden")
+        ) {
+            nextCard();
+            return;
+        }
+
+        // Bouton carte suivante
+        if (event.target.closest("#next-card")) {
+            nextCard();
+            return;
+        }
+
+        // Recommencer
+        if (event.target.closest("#restart")) {
+            createBooster();
+            return;
+        }
+
+        // Retour accueil
+        if (event.target.closest("#back-home")) {
+            goHome();
         }
     });
 }
+
 
 // ==========================================
 // DÉMARRAGE
