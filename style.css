@@ -1,272 +1,299 @@
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 :root {
-  --gold: #d7ad50;
-  --gold-light: #ffe4a0;
-  --text: #f5f5f5;
+    --gold: #d7ad50;
+    --gold-light: #ffe4a0;
+    --text: #f5f5f5;
+    --panel: #151515;
 }
 
 body {
-  min-height: 100vh;
-  background: radial-gradient(circle at center, #29200c, #111 50%, #050505);
-  color: var(--text);
-  font-family: Arial, sans-serif;
-  padding-bottom: 50px;
+    min-height: 100vh;
+    background: radial-gradient(circle at center, #29200c, #111 50%, #050505);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    padding-bottom: 50px;
 }
 
 button, input, select {
-  font: inherit;
+    font: inherit;
 }
 
 button {
-  cursor: pointer;
-  pointer-events: auto;
-  position: relative;
-  z-index: 2;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
 }
 
 .topbar {
-  text-align: center;
-  padding: 30px 15px 20px;
+    text-align: center;
+    padding: 30px 15px 20px;
 }
 
 .logo {
-  color: var(--gold);
-  font-size: 42px;
-  font-weight: 900;
-  letter-spacing: 8px;
+    color: var(--gold);
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: 8px;
 }
 
 .subtitle {
-  color: #999;
-  font-size: 10px;
-  letter-spacing: 4px;
-  margin-top: 5px;
+    color: #999;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-top: 5px;
+}
+
+.app-status {
+    color: #888;
+    font-size: 11px;
+    margin-top: 12px;
 }
 
 .app {
-  width: min(1100px, 94%);
-  margin: auto;
+    width: min(1100px, 94%);
+    margin: auto;
 }
 
 .navigation {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin: 20px 0 35px;
-  flex-wrap: wrap;
-  position: relative;
-  z-index: 5;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 20px 0 35px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 5;
 }
 
 .nav-button {
-  background: #171717;
-  color: #aaa;
-  border: 1px solid #333;
-  padding: 12px 25px;
-  border-radius: 8px;
-  font-weight: bold;
+    background: #171717;
+    color: #aaa;
+    border: 1px solid #333;
+    padding: 12px 25px;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.nav-button:hover {
+    border-color: var(--gold);
+    color: var(--gold-light);
 }
 
 .nav-button.active {
-  background: var(--gold);
-  color: #111;
-  border-color: var(--gold);
+    background: var(--gold);
+    color: #111;
+    border-color: var(--gold);
 }
 
 .app-page {
-  display: none;
+    display: none;
 }
 
 .app-page.active {
-  display: block;
+    display: block;
 }
 
 .hidden {
-  display: none !important;
+    display: none !important;
 }
 
 .welcome {
-  text-align: center;
-  margin-bottom: 30px;
+    text-align: center;
+    margin-bottom: 30px;
 }
 
 .welcome h1,
 .app-page > h1 {
-  color: var(--gold);
-  letter-spacing: 3px;
-  margin-bottom: 12px;
-  text-align: center;
+    color: var(--gold);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+    text-align: center;
 }
 
 .welcome p {
-  color: #aaa;
+    color: #aaa;
 }
 
 .booster-section {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 25px;
-  padding: 20px;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    gap: 25px;
+    padding: 20px;
 }
 
 .booster {
-  width: 230px;
-  height: 330px;
-  border: 2px solid var(--gold);
-  border-radius: 15px;
-  background: radial-gradient(circle, #6d4c13, #1a1205 65%, #050505);
-  box-shadow: 0 0 35px #d7ad5044;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: transform .3s;
+    width: 230px;
+    height: 330px;
+    border: 2px solid var(--gold);
+    border-radius: 15px;
+    background: radial-gradient(circle, #6d4c13, #1a1205 65%, #050505);
+    box-shadow: 0 0 35px #d7ad5044;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform .3s;
 }
 
 .booster:hover {
-  transform: translateY(-8px) scale(1.03);
+    transform: translateY(-8px) scale(1.03);
 }
 
 .booster-content {
-  text-align: center;
+    text-align: center;
 }
 
 .booster-logo {
-  display: block;
-  font-size: 90px;
-  color: var(--gold-light);
-  font-weight: 900;
-  text-shadow: 0 0 25px var(--gold);
+    display: block;
+    font-size: 90px;
+    color: var(--gold-light);
+    font-weight: 900;
+    text-shadow: 0 0 25px var(--gold);
 }
 
 .booster-content h2 {
-  color: var(--gold);
-  letter-spacing: 7px;
-  font-size: 28px;
+    color: var(--gold);
+    letter-spacing: 7px;
+    font-size: 28px;
 }
 
 .booster-content p {
-  font-size: 10px;
-  letter-spacing: 4px;
-  margin-top: 8px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    margin-top: 8px;
 }
 
 .booster-count {
-  display: inline-block;
-  margin-top: 35px;
-  padding: 8px 18px;
-  border: 1px solid var(--gold);
-  color: var(--gold-light);
-  border-radius: 20px;
+    display: inline-block;
+    margin-top: 35px;
+    padding: 8px 18px;
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    border-radius: 20px;
+}
+
+.main-button,
+.secondary-button {
+    border: 0;
+    border-radius: 8px;
+    padding: 15px 30px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    transition: transform .2s, box-shadow .2s;
+    margin: 5px;
 }
 
 .main-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 15px 30px;
-  background: linear-gradient(135deg, #f3d17e, #a87820);
-  color: #111;
-  font-weight: 900;
-  letter-spacing: 1px;
-  transition: transform .2s, box-shadow .2s;
+    background: linear-gradient(135deg, #f3d17e, #a87820);
+    color: #111;
 }
 
-.main-button:hover {
-  transform: scale(1.04);
-  box-shadow: 0 0 20px #d7ad5066;
+.secondary-button {
+    background: #222;
+    border: 1px solid #555;
+    color: var(--text);
+}
+
+.main-button:hover,
+.secondary-button:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 20px #d7ad5066;
 }
 
 #reveal-container {
-  text-align: center;
-  padding: 20px;
+    text-align: center;
+    padding: 20px;
 }
 
 .card {
-  width: min(300px, 85vw);
-  height: 420px;
-  margin: 15px auto 25px;
-  perspective: 1000px;
+    width: min(300px, 85vw);
+    height: 420px;
+    margin: 15px auto 25px;
+    perspective: 1000px;
 }
 
 .card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform .7s;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .7s;
 }
 
 .card.flipped .card-inner {
-  transform: rotateY(180deg);
+    transform: rotateY(180deg);
 }
 
 .card-back,
 .card-front {
-  position: absolute;
-  inset: 0;
-  border-radius: 15px;
-  border: 2px solid var(--gold);
-  backface-visibility: hidden;
-  overflow: hidden;
+    position: absolute;
+    inset: 0;
+    border-radius: 15px;
+    border: 2px solid var(--gold);
+    backface-visibility: hidden;
+    overflow: hidden;
 }
 
 .card-back {
-  background: radial-gradient(circle, #554016, #090909);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  color: var(--gold);
+    background: radial-gradient(circle, #554016, #090909);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold);
 }
 
 .card-back span {
-  font-size: 130px;
-  font-weight: 900;
+    font-size: 130px;
+    font-weight: 900;
 }
 
 .card-front {
-  transform: rotateY(180deg);
-  background: #151515;
-  display: flex;
-  flex-direction: column;
+    transform: rotateY(180deg);
+    background: #151515;
+    display: flex;
+    flex-direction: column;
 }
 
 .card-image-container {
-  height: 78%;
-  overflow: hidden;
-  background: #080808;
+    height: 78%;
+    overflow: hidden;
+    background: #080808;
 }
 
 .card-image-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .card-information {
-  padding: 12px;
-  text-align: center;
+    padding: 12px;
+    text-align: center;
 }
 
 .card-information h2 {
-  margin: 5px 0;
+    margin: 5px 0;
 }
 
 #character-game {
-  color: #999;
-  font-size: 12px;
+    color: #999;
+    font-size: 12px;
 }
 
 #character-rarity {
-  display: inline-block;
-  font-weight: bold;
-  margin-top: 5px;
+    display: inline-block;
+    font-weight: bold;
+    margin-top: 5px;
 }
 
 .rarity-common { color: #ddd !important; }
@@ -277,145 +304,160 @@ button {
 .rarity-mythic { color: #ff6868 !important; }
 
 .probabilities {
-  margin: 45px auto;
-  max-width: 500px;
-  background: #111;
-  border: 1px solid #383027;
-  border-radius: 12px;
-  padding: 20px;
+    margin: 45px auto;
+    max-width: 500px;
+    background: #111;
+    border: 1px solid #383027;
+    border-radius: 12px;
+    padding: 20px;
 }
 
 .probabilities h2 {
-  color: var(--gold);
-  text-align: center;
-  margin-bottom: 15px;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 15px;
 }
 
 .probability-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 10px;
-  border-bottom: 1px solid #292929;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    border-bottom: 1px solid #292929;
 }
 
 .probability-row:last-child {
-  border-bottom: 0;
+    border-bottom: 0;
 }
 
 .probability-row b {
-  color: var(--gold);
+    color: var(--gold);
 }
 
 .collection-stats {
-  display: flex;
-  justify-content: center;
-  gap: 25px;
-  color: var(--gold);
-  margin: 20px;
-  flex-wrap: wrap;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    color: var(--gold);
+    margin: 20px;
+    flex-wrap: wrap;
 }
 
 #collection-search,
 .filters select {
-  background: #171717;
-  color: white;
-  border: 1px solid #444;
-  padding: 12px;
-  border-radius: 7px;
-  outline: none;
+    background: #171717;
+    color: white;
+    border: 1px solid #444;
+    padding: 12px;
+    border-radius: 7px;
+    outline: none;
 }
 
 #collection-search {
-  display: block;
-  width: 100%;
-  margin: 15px 0;
+    display: block;
+    width: 100%;
+    margin: 15px 0;
 }
 
 .filters {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 25px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
 }
 
 .filters select {
-  flex: 1;
-  min-width: 150px;
+    flex: 1;
+    min-width: 150px;
 }
 
 .cards-grid,
 #booster-results {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-  gap: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 18px;
 }
 
 .mini-card {
-  background: #151515;
-  border: 1px solid #383838;
-  border-radius: 10px;
-  overflow: hidden;
-  text-align: center;
-  padding-bottom: 12px;
+    background: #151515;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+    padding-bottom: 12px;
+    min-width: 0;
 }
 
 .mini-card img {
-  width: 100%;
-  height: 170px;
-  object-fit: cover;
-  background: #080808;
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    background: #080808;
 }
 
 .mini-card strong {
-  display: block;
-  margin: 10px 5px 5px;
+    display: block;
+    margin: 10px 5px 5px;
 }
 
 .mini-card p {
-  color: #999;
-  font-size: 12px;
-  margin: 4px;
+    color: #999;
+    font-size: 12px;
+    margin: 4px;
+}
+
+.mini-card .rarity-label {
+    display: inline-block;
+    margin: 5px;
+    font-size: 12px;
+    font-weight: bold;
 }
 
 .quantity {
-  color: var(--gold) !important;
-  font-weight: bold;
+    color: var(--gold) !important;
+    font-weight: bold;
 }
 
 #finished {
-  text-align: center;
-  padding: 25px 0;
+    text-align: center;
+    padding: 25px 0;
 }
 
 #finished h2 {
-  color: var(--gold);
-  margin-bottom: 10px;
+    color: var(--gold);
+    margin-bottom: 10px;
 }
 
 #booster-results {
-  margin: 25px 0;
+    margin: 25px 0;
+}
+
+.empty-message {
+    display: none;
+    color: #999;
+    text-align: center;
+    padding: 35px 10px;
 }
 
 .market-message {
-  text-align: center;
-  color: #999;
-  padding: 50px 10px;
+    text-align: center;
+    color: #999;
+    padding: 50px 10px;
 }
 
 @media (max-width: 600px) {
-  .logo {
-    font-size: 34px;
-  }
+    .logo {
+        font-size: 34px;
+    }
 
-  .nav-button {
-    padding: 10px 15px;
-  }
+    .nav-button {
+        padding: 10px 15px;
+    }
 
-  .filters {
-    flex-direction: column;
-  }
+    .filters {
+        flex-direction: column;
+    }
 
-  .card {
-    height: 390px;
-  }
+    .card {
+        height: 390px;
+    }
 }
