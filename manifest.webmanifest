@@ -1,0 +1,17 @@
+{
+  "name": "Zubra",
+  "short_name": "Zubra",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d0c11",
+  "theme_color": "#0d0c11",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

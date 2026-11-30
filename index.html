@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0c11"><meta name="description" content="Zubra — collectionne tes personnages gaming.">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="style.css">
+  <title>Zubra — Accueil</title>
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#"><span class="brand-symbol">箱</span></a>
+    <div class="header-right">
+      <div class="wallet"><span class="level-ring">1</span><span class="wallet-divider"></span><b id="coinBalance">475</b><span class="diamond">◆</span></div>
+      <button class="round-icon" aria-label="Notifications">♧</button>
+      <div class="avatar">Z</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="daily-hero">
+      <div class="hero-art" aria-label="Aperçu de trois cartes">
+        <div class="preview-card preview-left"><div class="portrait p1">影</div><b>Satoru G.</b></div>
+        <div class="preview-card preview-middle"><div class="portrait p2">火</div><b>Luffy M.</b></div>
+        <div class="preview-card preview-right"><div class="portrait p3">雷</div><b>Killua Z.</b></div>
+      </div>
+      <div class="hero-copy">
+        <div class="eyebrow">PACK DU JOUR <span>•</span> GRATUIT</div>
+        <h1>Shōnen</h1>
+        <p>Un booster offert chaque jour, thème différent,<br class="desktop-break"> Épique garantie</p>
+        <button class="daily-button" id="dailyPack">Ouvrir le pack du jour</button>
+      </div>
+      <div class="hero-pagination"><i class="selected"></i><i></i></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat stat-red"><span class="stat-kanji">箱</span><b id="freeCount">1/10</b><small>gratuits</small><em id="timer">00:05:33</em></article>
+      <article class="stat"><span class="stat-kanji green">務</span><b>2/3</b><small>missions</small></article>
+      <article class="stat"><span class="stat-kanji purple">連</span><b>J2/7</b><small>série</small></article>
+      <article class="stat"><span class="stat-kanji gold">金</span><b id="goldCount">6</b><small>doré</small></article>
+      <article class="stat"><span class="stat-kanji red">神</span><b id="mythicCount">227</b><small>Mythique</small></article>
+    </section>
+
+    <section class="quick-actions">
+      <button class="quick-button" data-tab="jouer"><span>遊</span> Jouer</button>
+      <button class="quick-button" data-tab="renaissance"><span>転</span> Renaissance</button>
+    </section>
+
+    <section class="live-section">
+      <div class="live-label"><i></i> EN DIRECT <span>•</span> LÉGENDAIRES ET MYTHIQUES</div>
+      <h2>Gros tirages</h2>
+      <div class="live-strip" id="liveStrip">
+        <div class="live-card"><span class="live-avatar">龍</span><div><b>Un joueur</b><small>vient d'obtenir une carte Mythique</small></div><strong>✦</strong></div>
+        <div class="live-card"><span class="live-avatar orange">炎</span><div><b>Un joueur</b><small>a trouvé une carte Légendaire</small></div><strong>✦</strong></div>
+      </div>
+    </section>
+
+    <section class="collection-section" id="collection">
+      <div class="section-title"><div><small>TES PERSONNAGES</small><h2>Collection</h2></div><button id="viewCollection">Tout voir →</button></div>
+      <div class="collection-preview" id="collectionPreview"><div class="empty-collection">Ouvre ton premier pack pour remplir ta collection.</div></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="accueil"><span>家</span><small>Accueil</small></button>
+    <button class="nav-item" data-tab="collection"><span>集</span><small>Collection</small></button>
+    <button class="nav-open" id="openMain"><span>箱</span><small>Ouvrir</small><i>1</i></button>
+    <button class="nav-item" data-tab="marche"><span>市</span><small>Marché</small></button>
+    <button class="nav-item" data-tab="plus"><span>他</span><small>Plus</small></button>
+  </nav>
+
+  <div class="modal hidden" id="revealModal" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div><div class="modal-panel">
+      <button class="close" id="closeModal">×</button><small class="eyebrow">BOOSTER ZUBRA</small><h2>TES 5 CARTES</h2>
+      <p id="revealHelp">Révèle tes cartes une par une.</p><div class="reveal-grid" id="revealGrid"></div>
+      <button class="daily-button hidden" id="collectCards">Ajouter à ma collection</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body></html>
