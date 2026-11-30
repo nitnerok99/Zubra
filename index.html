@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -5,14 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#090909">
     <title>ZUBRA - Ultimate Character Collection</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./app.js" defer></script>
 </head>
 <body>
 
 <header class="topbar">
     <div class="logo">ZUBRA</div>
     <div class="subtitle">ULTIMATE CHARACTER COLLECTION</div>
+    <p id="app-status" class="app-status">Chargement du site...</p>
 </header>
 
 <main class="app">
@@ -88,7 +90,7 @@
                 OUVRIR UN AUTRE BOOSTER
             </button>
 
-            <button type="button" id="back-home" class="main-button">
+            <button type="button" id="back-home" class="secondary-button">
                 ACCUEIL
             </button>
         </div>
@@ -110,7 +112,7 @@
 
         <div class="collection-stats">
             <span id="collection-count">0 cartes</span>
-            <span id="collection-unique">0 personnages</span>
+            <span id="collection-unique">0 / 426 personnages</span>
         </div>
 
         <input
@@ -143,6 +145,9 @@
         </div>
 
         <div id="collection" class="cards-grid"></div>
+        <p id="empty-collection" class="empty-message">
+            Tu n'as pas encore de cartes. Ouvre ton premier booster !
+        </p>
     </section>
 
     <section id="market-page" class="app-page">
