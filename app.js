@@ -10,8 +10,24 @@ const DROP_RATES = {
     Mythic: 0.5
 };
 
-// COLLE ICI TON characterLists COMPLET
-// Ne supprime aucune catégorie ni aucun personnage.
+/*
+IMPORTANT :
+Remets ici ton characterLists COMPLET avec tes 428 personnages.
+Ne laisse pas cette variable vide.
+*/
+
+const characterLists = {
+    // COLLE ICI TON ANCIENNE LISTE COMPLETE
+};
+
+const STORAGE_KEY = "zubraCollection";
+
+let characters = [];
+let collection = {};
+let currentBooster = [];
+let currentCardIndex = 0;
+
+const $ = id => document.getElementById(id);
 
 function slugify(text) {
     return text.normalize("NFD")
@@ -21,68 +37,72 @@ function slugify(text) {
         .trim();
 }
 
-const characters = [];
+// CHARGEMENT DES PERSONNAGES
+function loadCharacters() {
+    characters = [];
 
-for (const [game, list] of Object.entries(characterLists)) {
-    list.trim().split(";")
-        .map(x => x.trim())
-        .filter(Boolean)
-        .forEach(entry => {
-            const separator = entry.indexOf(":");
-            if (separator < 0) return;
+    for (const [game, list] of Object.entries(characterLists)) {
+        if (typeof list !== "string") continue;
 
-            const rarity = entry.slice(0, separator).trim();
-            const name = entry.slice(separator + 1).trim();
+        list.split(";")
+            .map(x => x.trim())
+            .filter(Boolean)
+            .forEach(entry => {
+                const separator = entry.indexOf(":");
+                if (separator === -1) return;
 
-            characters.push({
-                name,
-                game,
-                rarity,
-                image: `images/${slugify(name)}.jpg`
+                const rarity = entry.slice(0, separator).trim();
+                const name = entry.slice(separator + 1).trim();
+
+                characters.push({
+                    name,
+                    game,
+                    rarity,
+                    image: `images/${slugify(name)}.jpg`
+                });
             });
-        });
+    }
 }
 
-const STORAGE_KEY = "zubraCollection";
+// SAUVEGARDE
+function loadCollection() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "{}"
+        );
 
-let collection = {};
-let currentBooster = [];
-let currentCardIndex = 0;
-
-const $ = id => document.getElementById(id);
-
-const boosterSection = $("booster-section");
-const revealContainer = $("reveal-container");
-const finishedSection = $("finished");
-const nextButton = $("next-card");
-
-try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-
-    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-        collection = saved;
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+            collection = saved;
+        }
+    } catch {
+        collection = {};
     }
-} catch (error) {
-    console.warn("Sauvegarde illisible :", error);
 }
 
 function saveCollection() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
+    } catch (error) {
+        console.error("Erreur de sauvegarde :", error);
+    }
 }
 
+// TIRAGE D'UNE CARTE
 function pickCharacter() {
-    const available = Object.entries(DROP_RATES).filter(([rarity]) =>
-        characters.some(character => character.rarity === rarity)
-    );
+    const available = Object.entries(DROP_RATES)
+        .filter(([rarity]) =>
+            characters.some(c => c.rarity === rarity)
+        );
 
     if (!available.length) return null;
 
-    const total = available.reduce((sum, [, weight]) => sum + weight, 0);
+    const total = available.reduce((sum, item) => sum + item[1], 0);
     let roll = Math.random() * total;
     let rarity = available[available.length - 1][0];
 
     for (const [name, weight] of available) {
         roll -= weight;
+
         if (roll < 0) {
             rarity = name;
             break;
@@ -90,17 +110,26 @@ function pickCharacter() {
     }
 
     const pool = characters.filter(c => c.rarity === rarity);
+
     return pool[Math.floor(Math.random() * pool.length)] || null;
 }
 
+// OUVERTURE DU BOOSTER
 function openBooster() {
-    currentBooster = Array.from(
-        { length: CARDS_PER_BOOSTER },
-        () => pickCharacter()
-    ).filter(Boolean);
+    if (!characters.length) {
+        alert("Aucun personnage chargé. Vérifie ta liste characterLists dans app.js.");
+        return;
+    }
+
+    currentBooster = [];
+
+    for (let i = 0; i < CARDS_PER_BOOSTER; i++) {
+        const character = pickCharacter();
+        if (character) currentBooster.push(character);
+    }
 
     if (!currentBooster.length) {
-        alert("Aucun personnage chargé. Vérifie characterLists.");
+        alert("Impossible de créer le booster.");
         return;
     }
 
@@ -113,14 +142,15 @@ function openBooster() {
 
     currentCardIndex = 0;
 
-    boosterSection.classList.add("hidden");
-    finishedSection.classList.add("hidden");
-    revealContainer.classList.remove("hidden");
+    $("booster-section").classList.add("hidden");
+    $("finished").classList.add("hidden");
+    $("reveal-container").classList.remove("hidden");
 
     displayCollection();
     showCard();
 }
 
+// AFFICHER UNE CARTE
 function showCard() {
     const character = currentBooster[currentCardIndex];
     if (!character) return;
@@ -152,12 +182,13 @@ function showCard() {
         card.classList.add("flipped");
     });
 
-    nextButton.textContent =
+    $("next-card").textContent =
         currentCardIndex === currentBooster.length - 1
             ? "TERMINER"
             : "CARTE SUIVANTE";
 }
 
+// CARTE SUIVANTE
 function nextCard() {
     if (currentCardIndex < currentBooster.length - 1) {
         currentCardIndex++;
@@ -167,9 +198,11 @@ function nextCard() {
     }
 }
 
+// FIN DU BOOSTER
 function finishBooster() {
-    revealContainer.classList.add("hidden");
-    finishedSection.classList.remove("hidden");
+    $("reveal-container").classList.add("hidden");
+    $("finished").classList.remove("hidden");
+
     displayBoosterResults();
 }
 
@@ -178,16 +211,16 @@ function backHome() {
     currentBooster = [];
     currentCardIndex = 0;
 
-    finishedSection.classList.add("hidden");
-    revealContainer.classList.add("hidden");
-    boosterSection.classList.remove("hidden");
+    $("finished").classList.add("hidden");
+    $("reveal-container").classList.add("hidden");
+    $("booster-section").classList.remove("hidden");
 
     $("card").classList.remove("flipped");
-    nextButton.textContent = "CARTE SUIVANTE";
 
     showPage("home-page");
 }
 
+// MINIATURE DE CARTE
 function makeMiniCard(character, quantity = null) {
     const item = document.createElement("article");
     item.className = "mini-card";
@@ -224,6 +257,7 @@ function makeMiniCard(character, quantity = null) {
     return item;
 }
 
+// RÉSULTATS DU BOOSTER
 function displayBoosterResults() {
     const results = $("booster-results");
     results.replaceChildren();
@@ -233,33 +267,45 @@ function displayBoosterResults() {
     });
 }
 
+// COLLECTION
 function displayCollection() {
     const container = $("collection");
     if (!container) return;
 
-    const entries = Object.entries(collection).map(([key, quantity]) => {
-        const [game, name] = key.split("::");
+    const entries = Object.entries(collection)
+        .map(([key, quantity]) => {
+            const [game, name] = key.split("::");
 
-        const character = characters.find(c =>
-            c.game === game && c.name === name
-        );
+            const character = characters.find(c =>
+                c.game === game && c.name === name
+            );
 
-        return character
-            ? { character, quantity: Number(quantity) || 0 }
-            : null;
-    }).filter(Boolean);
+            return character
+                ? { character, quantity: Number(quantity) || 0 }
+                : null;
+        })
+        .filter(Boolean);
 
-    const total = entries.reduce((sum, entry) => sum + entry.quantity, 0);
+    const total = entries.reduce((sum, entry) =>
+        sum + entry.quantity, 0
+    );
 
-    $("collection-count").textContent =
-        `${total} carte${total > 1 ? "s" : ""}`;
+    $("collection-count").textContent = `${total} cartes`;
+    $("collection-unique").textContent = `${entries.length} personnages`;
 
-    $("collection-unique").textContent =
-        `${entries.length} personnage${entries.length > 1 ? "s" : ""}`;
-
+    // FILTRE DES UNIVERS
     const gameFilter = $("game-filter");
 
-    if (gameFilter && gameFilter.options.length <= 1) {
+    if (gameFilter) {
+        const selected = gameFilter.value || "all";
+
+        gameFilter.replaceChildren();
+
+        const allOption = document.createElement("option");
+        allOption.value = "all";
+        allOption.textContent = "Tous les univers";
+        gameFilter.append(allOption);
+
         [...new Set(characters.map(c => c.game))]
             .sort()
             .forEach(game => {
@@ -268,15 +314,17 @@ function displayCollection() {
                 option.textContent = game;
                 gameFilter.append(option);
             });
+
+        gameFilter.value = selected;
     }
 
-    const query = ($("collection-search")?.value || "")
+    const query = ($("collection-search").value || "")
         .trim()
         .toLocaleLowerCase("fr");
 
     const game = gameFilter?.value || "all";
-    const rarity = $("rarity-filter")?.value || "all";
-    const sort = $("sort-filter")?.value || "name";
+    const rarity = $("rarity-filter").value;
+    const sort = $("sort-filter").value;
 
     const rarityOrder = {
         Mythic: 6,
@@ -318,6 +366,7 @@ function displayCollection() {
     });
 }
 
+// NAVIGATION ENTRE LES PAGES
 function showPage(targetPage) {
     const page = $(targetPage);
 
@@ -339,40 +388,50 @@ function showPage(targetPage) {
     }
 }
 
-// UN SEUL GESTIONNAIRE POUR TOUS LES BOUTONS
+// GESTION DES BOUTONS ET CLICS
 document.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (!button) return;
 
-    event.preventDefault();
+    if (button) {
+        switch (button.id) {
+            case "open-booster":
+            case "restart":
+                openBooster();
+                return;
 
-    switch (button.id) {
-        case "open-booster":
-        case "restart":
-            openBooster();
-            break;
+            case "next-card":
+                nextCard();
+                return;
 
-        case "next-card":
-            nextCard();
-            break;
+            case "back-home":
+                backHome();
+                return;
+        }
 
-        case "back-home":
-            backHome();
-            break;
+        if (button.dataset.page) {
+            showPage(button.dataset.page);
+            return;
+        }
+    }
 
-        default:
-            if (button.dataset.page) {
-                showPage(button.dataset.page);
-            }
+    // Cliquer directement sur le booster l'ouvre aussi
+    if (event.target.closest("#booster")) {
+        openBooster();
     }
 });
 
+// FILTRES ET RECHERCHE
 ["collection-search", "game-filter", "rarity-filter", "sort-filter"]
     .forEach(id => {
         $(id)?.addEventListener("input", displayCollection);
         $(id)?.addEventListener("change", displayCollection);
     });
 
-displayCollection();
+// DÉMARRAGE DU SITE
+document.addEventListener("DOMContentLoaded", () => {
+    loadCharacters();
+    loadCollection();
+    displayCollection();
 
-console.log(`ZUBRA prêt : ${characters.length} personnages chargés.`);
+    console.log(`ZUBRA : ${characters.length} personnages chargés.`);
+});
