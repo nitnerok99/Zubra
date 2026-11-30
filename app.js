@@ -32,6 +32,8 @@ const characters = [
     }
 ];
 
+const CARDS_PER_BOOSTER = 5;
+
 let obtainedCards = [];
 let currentIndex = 0;
 let opened = false;
@@ -41,15 +43,44 @@ const openButton = document.getElementById("open-booster");
 const revealContainer = document.getElementById("reveal-container");
 const card = document.getElementById("card");
 const nextButton = document.getElementById("next-card");
+const finished = document.getElementById("finished");
 
 function pickCards() {
     obtainedCards = [];
 
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < CARDS_PER_BOOSTER; i++) {
         const random = Math.floor(Math.random() * characters.length);
+
         obtainedCards.push(characters[random]);
     }
+
+    currentIndex = 0;
 }
+
+function showCard() {
+    const character = obtainedCards[currentIndex];
+
+    card.classList.remove("flipped", "appear");
+
+    document.getElementById("character-image").src = character.image;
+    document.getElementById("character-image").alt = character.name;
+
+    document.getElementById("character-name").textContent =
+        character.name;
+
+    document.getElementById("character-rarity").textContent =
+        character.rarity + " • " + character.game;
+
+    document.getElementById("card-counter").textContent =
+        `CARTE ${currentIndex + 1} / ${CARDS_PER_BOOSTER}`;
+
+    nextButton.textContent = "RÉVÉLER LA CARTE";
+
+    void card.offsetWidth;
+    card.classList.add("appear");
+}
+
+// OUVERTURE DU BOOSTER
 
 openButton.addEventListener("click", () => {
     if (opened) return;
@@ -62,46 +93,34 @@ openButton.addEventListener("click", () => {
     booster.classList.add("opening");
 
     setTimeout(() => {
-        document.getElementById("booster-container").classList.add("hidden");
-        openButton.classList.add("hidden");
+        document.getElementById("booster-section")
+            .classList.add("hidden");
+
         revealContainer.classList.remove("hidden");
 
         showCard();
     }, 1000);
 });
 
-function showCard() {
-    const character = obtainedCards[currentIndex];
-
-    card.classList.remove("flipped", "appear");
-
-    document.getElementById("character-image").src = character.image;
-    document.getElementById("character-name").textContent = character.name;
-    document.getElementById("character-rarity").textContent =
-        character.rarity + " • " + character.game;
-
-    document.getElementById("card-counter").textContent =
-        `CARTE ${currentIndex + 1} / ${obtainedCards.length}`;
-
-    nextButton.textContent = "RÉVÉLER LA CARTE";
-
-    setTimeout(() => {
-        card.classList.add("appear");
-    }, 50);
-}
+// RÉVÉLATION UNE PAR UNE
 
 nextButton.addEventListener("click", () => {
+
     if (!card.classList.contains("flipped")) {
+
         card.classList.add("flipped");
-        nextButton.textContent = currentIndex === 4
-            ? "TERMINER"
-            : "CARTE SUIVANTE";
+
+        nextButton.textContent =
+            currentIndex === CARDS_PER_BOOSTER - 1
+                ? "TERMINER"
+                : "CARTE SUIVANTE";
+
         return;
     }
 
     currentIndex++;
 
-    if (currentIndex >= obtainedCards.length) {
+    if (currentIndex >= CARDS_PER_BOOSTER) {
         finishBooster();
         return;
     }
@@ -109,10 +128,11 @@ nextButton.addEventListener("click", () => {
     showCard();
 });
 
+// FIN DU BOOSTER
+
 function finishBooster() {
     revealContainer.classList.add("hidden");
 
-    const finished = document.getElementById("finished");
     finished.classList.remove("hidden");
 
     const collection = document.getElementById("collection");
@@ -120,6 +140,7 @@ function finishBooster() {
     collection.innerHTML = "";
 
     obtainedCards.forEach(character => {
+
         const item = document.createElement("div");
         item.className = "mini-card";
 
@@ -134,6 +155,25 @@ function finishBooster() {
         rarity.textContent = character.rarity;
 
         item.append(img, name, rarity);
+
         collection.appendChild(item);
     });
 }
+
+// RECOMMENCER
+
+document.getElementById("restart").addEventListener("click", () => {
+
+    opened = false;
+    currentIndex = 0;
+    obtainedCards = [];
+
+    finished.classList.add("hidden");
+
+    document.getElementById("booster-section")
+        .classList.remove("hidden");
+
+    booster.classList.remove("opening");
+
+    openButton.disabled = false;
+});
