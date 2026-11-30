@@ -1,20 +1,22 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="theme-color" content="#090909">
+
     <title>ZUBRA - Ultimate Character Collection</title>
 
     <link rel="stylesheet" href="style.css">
-
     <script src="app.js" defer></script>
 </head>
 
 <body>
 
-    <!-- EN-TÊTE -->
+    <!-- HEADER -->
     <header class="topbar">
         <div class="logo">ZUBRA</div>
         <div class="subtitle">ULTIMATE CHARACTER COLLECTION</div>
@@ -24,20 +26,32 @@
 
         <!-- NAVIGATION -->
         <nav class="navigation">
-            <button type="button" class="nav-button active" data-page="home-page">
+
+            <button type="button"
+                    class="nav-button active"
+                    data-page="home-page">
                 Accueil
             </button>
 
-            <button type="button" class="nav-button" data-page="collection-page">
+            <button type="button"
+                    class="nav-button"
+                    data-page="collection-page">
                 Collection
             </button>
 
-            <button type="button" class="nav-button" data-page="market-page">
+            <button type="button"
+                    class="nav-button"
+                    data-page="market-page">
                 Marché
             </button>
+
         </nav>
 
+
+        <!-- ========================= -->
         <!-- PAGE ACCUEIL -->
+        <!-- ========================= -->
+
         <section id="home-page" class="app-page active">
 
             <div class="welcome">
@@ -45,52 +59,75 @@
                 <p>Ouvre ton booster et découvre tes prochaines cartes.</p>
             </div>
 
+
             <!-- BOOSTER -->
             <div id="booster-section" class="booster-section">
 
                 <div id="booster" class="booster">
+
                     <div class="booster-content">
+
                         <span class="booster-logo">Z</span>
+
                         <h2>ZUBRA</h2>
+
                         <p>CHARACTER PACK</p>
-                        <span class="booster-count">5 CARTES</span>
+
+                        <span class="booster-count">
+                            5 CARTES
+                        </span>
+
                     </div>
+
                 </div>
 
-                <button type="button" id="open-booster" class="main-button">
+                <button type="button"
+                        id="open-booster"
+                        class="main-button">
                     OUVRIR LE BOOSTER
                 </button>
 
             </div>
 
-            <!-- OUVERTURE DES CARTES -->
+
+            <!-- REVELATION DES CARTES -->
             <div id="reveal-container" class="hidden">
 
                 <div id="card" class="card">
 
                     <div class="card-inner">
 
+                        <!-- DOS DE LA CARTE -->
                         <div class="card-back">
+
                             <span>Z</span>
+
                             <p>ZUBRA</p>
+
                         </div>
 
+
+                        <!-- FACE DE LA CARTE -->
                         <div class="card-front">
 
                             <div class="card-image-container">
+
                                 <img
                                     id="character-image"
                                     src="images/default.svg"
                                     alt="Personnage"
                                 >
+
                             </div>
 
                             <div class="card-information">
+
                                 <span id="character-game"></span>
 
                                 <h2 id="character-name"></h2>
 
                                 <span id="character-rarity"></span>
+
                             </div>
 
                         </div>
@@ -99,13 +136,20 @@
 
                 </div>
 
-                <p id="card-counter">Carte 1 / 5</p>
 
-                <button type="button" id="next-card" class="main-button">
+                <p id="card-counter">
+                    Carte 1 / 5
+                </p>
+
+
+                <button type="button"
+                        id="next-card"
+                        class="main-button">
                     CARTE SUIVANTE
                 </button>
 
             </div>
+
 
             <!-- FIN DU BOOSTER -->
             <div id="finished" class="hidden">
@@ -114,15 +158,30 @@
 
                 <p>Voici les cartes obtenues.</p>
 
+
+                <!-- RESULTATS -->
                 <div id="booster-results"></div>
 
-                <button type="button" id="restart" class="main-button">
+
+                <!-- RECOMMENCER -->
+                <button type="button"
+                        id="restart"
+                        class="main-button">
                     OUVRIR UN AUTRE BOOSTER
+                </button>
+
+
+                <!-- RETOUR ACCUEIL -->
+                <button type="button"
+                        id="back-home"
+                        class="main-button">
+                    ACCUEIL
                 </button>
 
             </div>
 
-            <!-- PROBABILITÉS -->
+
+            <!-- PROBABILITES -->
             <section class="probabilities">
 
                 <h2>PROBABILITÉS DE DROP</h2>
@@ -161,19 +220,32 @@
 
         </section>
 
+
+
+        <!-- ========================= -->
         <!-- PAGE COLLECTION -->
+        <!-- ========================= -->
+
         <section id="collection-page" class="app-page">
 
             <h1>MA COLLECTION</h1>
 
+
+            <!-- STATISTIQUES -->
             <div class="collection-stats">
 
-                <span id="collection-count">0 cartes</span>
+                <span id="collection-count">
+                    0 cartes
+                </span>
 
-                <span id="collection-unique">0 personnages</span>
+                <span id="collection-unique">
+                    0 personnages
+                </span>
 
             </div>
 
+
+            <!-- RECHERCHE -->
             <input
                 type="search"
                 id="collection-search"
@@ -181,37 +253,70 @@
                 autocomplete="off"
             >
 
+
             <!-- FILTRES -->
             <div class="filters">
 
                 <select id="game-filter">
-                    <option value="all">Tous les univers</option>
+
+                    <option value="all">
+                        Tous les univers
+                    </option>
+
                 </select>
+
 
                 <select id="rarity-filter">
-                    <option value="all">Toutes les raretés</option>
+
+                    <option value="all">
+                        Toutes les raretés
+                    </option>
+
                     <option value="Common">Common</option>
+
                     <option value="Uncommon">Uncommon</option>
+
                     <option value="Rare">Rare</option>
+
                     <option value="Epic">Epic</option>
+
                     <option value="Legendary">Legendary</option>
+
                     <option value="Mythic">Mythic</option>
+
                 </select>
 
+
                 <select id="sort-filter">
-                    <option value="name">Nom A-Z</option>
-                    <option value="rarity">Rareté</option>
-                    <option value="quantity">Quantité</option>
+
+                    <option value="name">
+                        Nom A-Z
+                    </option>
+
+                    <option value="rarity">
+                        Rareté
+                    </option>
+
+                    <option value="quantity">
+                        Quantité
+                    </option>
+
                 </select>
 
             </div>
 
-            <!-- CARTES COLLECTION -->
+
+            <!-- CARTES -->
             <div id="collection" class="cards-grid"></div>
 
         </section>
 
-        <!-- PAGE MARCHÉ -->
+
+
+        <!-- ========================= -->
+        <!-- PAGE MARCHE -->
+        <!-- ========================= -->
+
         <section id="market-page" class="app-page">
 
             <h1>MARCHÉ</h1>
@@ -225,4 +330,5 @@
     </main>
 
 </body>
+
 </html>
