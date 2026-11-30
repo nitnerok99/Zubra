@@ -204,275 +204,184 @@ function slugify(text) {
 }
 
 
+
 // ==========================================
-// IMAGES AUTOMATIQUES ZUBRA
+// SYSTEME D'IMAGES ZUBRA
 // ==========================================
 
-// Image de secours intégrée : aucun fichier à télécharger.
+const IMAGE_CACHE_KEY = "zubraImageCacheV3";
+const IMAGE_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000;
+
 const FALLBACK_IMAGE =
     "data:image/svg+xml;charset=UTF-8," +
     encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800">
-            <rect width="100%" height="100%" fill="#17120c"/>
-            <rect x="20" y="20" width="560" height="760"
-                rx="25" fill="none" stroke="#d6a52c" stroke-width="5"/>
+        <svg xmlns="http://www.w3.org/2000/svg" width="500" height="700">
+            <rect width="100%" height="100%" fill="#171717"/>
             <text x="50%" y="46%" text-anchor="middle"
-                fill="#d6a52c" font-size="90" font-weight="bold">Z</text>
-            <text x="50%" y="58%" text-anchor="middle"
-                fill="#ffffff" font-size="32">ZUBRA</text>
-            <text x="50%" y="65%" text-anchor="middle"
-                fill="#aaaaaa" font-size="20">IMAGE INDISPONIBLE</text>
+                fill="#d6a52d" font-size="35" font-family="Arial">
+                ZUBRA
+            </text>
+            <text x="50%" y="55%" text-anchor="middle"
+                fill="#888" font-size="18" font-family="Arial">
+                Image indisponible
+            </text>
         </svg>
     `);
 
-function getImagePath() {
-    return FALLBACK_IMAGE;
-}
+// Pages exactes pour les personnages GTA
+const IMAGE_PAGES = {
+    "Franklin": "Franklin Clinton",
+    "Michael": "Michael De Santa",
+    "Trevor": "Trevor Philips",
+    "Lamar": "Lamar Davis",
+    "Lester": "Lester Crest",
+    "Amanda": "Amanda De Santa",
+    "Jimmy": "Jimmy De Santa",
+    "Tracey": "Tracey De Santa",
+    "Ron": "Ron Jakowski",
+    "Wade": "Wade Hebert",
+    "Floyd": "Floyd Hebert",
+    "Dave Norton": "Dave Norton",
+    "Steve Haines": "Steve Haines",
+    "Devin Weston": "Devin Weston",
+    "Simeon": "Simeon Yetarian",
+    "Gerald": "Gerald (Grand Theft Auto V)",
+    "Stretch": "Stretch (Grand Theft Auto V)",
+    "Tanisha": "Tanisha Jackson",
+    "Chop": "Chop (Grand Theft Auto V)",
+    "Dr Friedlander": "Isiah Friedlander",
+    "Maude": "Maude Eccles",
+    "Packie": "Patrick McReary",
+    "Taliana": "Taliana Martinez",
+    "Karim": "Karim Denz",
+    "Eddie Toh": "Eddie Toh",
+    "Chef": "Chef (Grand Theft Auto V)",
+    "Gustavo Mota": "Gustavo Mota",
+    "Hao": "Hao (Grand Theft Auto V)",
+    "Yusuf Amir": "Yusuf Amir",
+    "Niko Bellic": "Niko Bellic",
+    "Roman Bellic": "Roman Bellic",
+    "Luis Lopez": "Luis Fernando Lopez",
+    "Tony Prince": "Tony Prince",
+    "Johnny Klebitz": "Johnny Klebitz",
+    "Ashley Butler": "Ashley Butler",
+    "Molly Schultz": "Molly Schultz",
+    "Martin Madrazo": "Martin Madrazo",
+    "Patricia Madrazo": "Patricia Madrazo",
+    "Fabien": "Fabien LaRouche"
+};
 
 // Chargement du cache
-try {
-    imageCache =
-        JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY)) || {};
-} catch (error) {
-    imageCache = {};
+function getImageCache() {
+    try {
+        return JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY)) || {};
+    } catch {
+        return {};
+    }
 }
 
-// Recherche d'une image sur Wikipédia
+function saveImageCache(cache) {
+    localStorage.setItem(IMAGE_CACHE_KEY, JSON.stringify(cache));
+}
+
+// Création d'une clé unique
+function getCharacterImageKey(character) {
+    return `${character.category || "Autre"}_${character.name}`;
+}
+
+// Recherche d'une image exacte via Wikipedia
 async function findCharacterImage(character) {
-    const cached = imageCache[character.id];
+    const cache = getImageCache();
+    const key = getCharacterImageKey(character);
 
-    // Cache valide pendant 24 heures
-    if (
-        cached &&
-        typeof cached === "object" &&
-        Date.now() - cached.time < 86400000
-    ) {
-        return cached.url || null;
+    const cached = cache[key];
+
+    if (cached && Date.now() - cached.time < IMAGE_CACHE_DURATION) {
+        return cached.url;
     }
 
-    if (imageRequests[character.id]) {
-        return imageRequests[character.id];
+    // Utilise le nom de page exact si disponible
+    const pageTitle =
+        IMAGE_PAGES[character.name] ||
+        character.name;
+
+    const url =
+        "https://en.wikipedia.org/w/api.php" +
+        "?action=query" +
+        "&titles=" + encodeURIComponent(pageTitle) +
+        "&redirects=1" +
+        "&prop=pageimages" +
+        "&piprop=thumbnail" +
+        "&pithumbsize=700" +
+        "&format=json" +
+        "&origin=*";
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+
+        const data = await response.json();
+        const pages = data.query?.pages || {};
+        const page = Object.values(pages)[0];
+
+        const imageUrl = page?.thumbnail?.source;
+
+        if (!imageUrl) return null;
+
+        cache[key] = {
+            url: imageUrl,
+            time: Date.now()
+        };
+
+        saveImageCache(cache);
+
+        return imageUrl;
+    } catch (error) {
+        console.warn("Erreur image :", character.name, error);
+        return null;
     }
-
-    imageRequests[character.id] = (async () => {
-        try {
-            const query =
-                `"${character.name}" ${character.game}`;
-
-            const params = new URLSearchParams({
-                action: "query",
-                generator: "search",
-                gsrsearch: query,
-                gsrnamespace: "0",
-                gsrlimit: "10",
-                prop: "pageimages",
-                piprop: "thumbnail",
-                pithumbsize: "600",
-                format: "json",
-                origin: "*"
-            });
-
-            const response = await fetch(
-                `https://en.wikipedia.org/w/api.php?${params}`
-            );
-
-            if (!response.ok) {
-                throw new Error("Erreur API Wikipédia");
-            }
-
-            const data = await response.json();
-
-            const pages = Object.values(
-                data.query?.pages || {}
-            );
-
-            // Cherche une page avec une vraie miniature
-            const matchingPage = pages.find(page => {
-                const title = page.title.toLowerCase();
-
-                return (
-                    page.thumbnail?.source &&
-                    title !== character.game.toLowerCase()
-                );
-            });
-
-            const imageUrl =
-                matchingPage?.thumbnail?.source || null;
-
-            // Mémorise le résultat pendant 24 heures
-            imageCache[character.id] = {
-                url: imageUrl,
-                time: Date.now()
-            };
-
-            try {
-                localStorage.setItem(
-                    IMAGE_CACHE_KEY,
-                    JSON.stringify(imageCache)
-                );
-            } catch (error) {
-                console.warn("Cache d'images plein :", error);
-            }
-
-            return imageUrl;
-
-        } catch (error) {
-            console.warn(
-                "Recherche image impossible :",
-                character.name,
-                error
-            );
-
-            return null;
-
-        } finally {
-            delete imageRequests[character.id];
-        }
-    })();
-
-    return imageRequests[character.id];
 }
 
-// Affichage de l'image
-function displayCharacterImage(image, character) {
-    if (!image || !character) return;
+// Affichage de l'image d'une carte
+async function displayCharacterImage(container, character) {
+    if (!container || !character) return;
 
-    const characterId = character.id;
+    const image = container.querySelector("img");
 
-    image.dataset.characterId = characterId;
-    image.alt = character.name;
+    if (!image) return;
+
     image.src = FALLBACK_IMAGE;
-    image.loading = "lazy";
-
-    image.onerror = function () {
-        this.onerror = null;
-        this.src = FALLBACK_IMAGE;
-    };
-
-    findCharacterImage(character).then(imageUrl => {
-        if (
-            imageUrl &&
-            image.dataset.characterId === characterId
-        ) {
-            image.src = imageUrl;
-        }
-    });
-}
-
-
-// ==========================================
-// RECHERCHE AUTOMATIQUE DES IMAGES
-// ==========================================
-
-try {
-    imageCache =
-        JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY)) || {};
-} catch (error) {
-    imageCache = {};
-}
-
-async function findCharacterImage(character) {
-    if (
-        Object.prototype.hasOwnProperty.call(
-            imageCache,
-            character.id
-        )
-    ) {
-        return imageCache[character.id];
-    }
-
-    if (imageRequests[character.id]) {
-        return imageRequests[character.id];
-    }
-
-    imageRequests[character.id] = (async () => {
-        try {
-            const query =
-                `${character.name} ${character.game} character`;
-
-            const params = new URLSearchParams({
-                action: "query",
-                generator: "search",
-                gsrsearch: query,
-                gsrnamespace: "0",
-                gsrlimit: "1",
-                prop: "pageimages",
-                piprop: "thumbnail",
-                pithumbsize: "600",
-                format: "json",
-                origin: "*"
-            });
-
-            const response = await fetch(
-                `https://en.wikipedia.org/w/api.php?${params}`
-            );
-
-            if (!response.ok) {
-                throw new Error("Recherche impossible");
-            }
-
-            const data = await response.json();
-
-            const pages = Object.values(
-                data.query?.pages || {}
-            );
-
-            const imageUrl =
-                pages[0]?.thumbnail?.source || null;
-
-            imageCache[character.id] = imageUrl;
-
-            try {
-                localStorage.setItem(
-                    IMAGE_CACHE_KEY,
-                    JSON.stringify(imageCache)
-                );
-            } catch (error) {
-                console.warn("Cache d'images plein :", error);
-            }
-
-            return imageUrl;
-
-        } catch (error) {
-            console.warn(
-                "Image introuvable :",
-                character.name,
-                error
-            );
-
-            return null;
-
-        } finally {
-            delete imageRequests[character.id];
-        }
-    })();
-
-    return imageRequests[character.id];
-}
-
-function displayCharacterImage(image, character) {
-    if (!image || !character) return;
-
-    const characterId = character.id;
-
-    image.dataset.characterId = characterId;
     image.alt = character.name;
-    image.src = getImagePath();
 
-    image.onerror = function () {
-        this.onerror = null;
-        this.src = "images/default.svg";
-    };
+    const requestedCharacter = character.name;
 
-    findCharacterImage(character).then(imageUrl => {
-        if (
-            imageUrl &&
-            image.dataset.characterId === characterId
-        ) {
-            image.src = imageUrl;
-        }
-    });
+    const imageUrl = await findCharacterImage(character);
+
+    // Empêche une ancienne recherche de modifier une autre carte
+    if (!container.isConnected) return;
+
+    const currentName =
+        container.dataset.characterName;
+
+    if (currentName && currentName !== requestedCharacter) return;
+
+    if (imageUrl) {
+        image.src = imageUrl;
+    }
 }
+
+// Image de secours en cas d'erreur
+document.addEventListener("error", function(event) {
+    if (
+        event.target &&
+        event.target.tagName === "IMG" &&
+        !event.target.dataset.fallbackUsed
+    ) {
+        event.target.dataset.fallbackUsed = "true";
+        event.target.src = FALLBACK_IMAGE;
+    }
+}, true);
+
 
 // ==========================================
 // RARETÉS FIXES DES PERSONNAGES
