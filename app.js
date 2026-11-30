@@ -7,7 +7,6 @@
 
 const CARDS_PER_BOOSTER = 5;
 const STORAGE_KEY = "zubraCollection";
-const IMAGE_CACHE_KEY = "zubraImageCacheV2";
 
 const DROP_RATES = {
     Common: 65,
@@ -35,7 +34,6 @@ const characterLists = {
         "Johnny Klebitz", "Ashley Butler", "Molly Schultz",
         "Martin Madrazo", "Patricia Madrazo", "Fabien"
     ],
-
     "Fortnite": [
         "Jonesy", "Peely", "Fishstick", "Midas", "Meowscles",
         "Skye", "Drift", "Raven", "Cuddle Team Leader",
@@ -48,7 +46,6 @@ const characterLists = {
         "Naruto", "Sasuke", "Itachi", "Eren Yeager",
         "Levi Ackerman", "Jinx", "Vi", "Aang"
     ],
-
     "Call of Duty": [
         "Captain Price", "Soap MacTavish", "Ghost", "Gaz",
         "Alex Mason", "Frank Woods", "Jason Hudson",
@@ -58,33 +55,27 @@ const characterLists = {
         "Richtofen", "Dempsey", "Takeo", "Nikolai Belinski",
         "Samantha Maxis", "Edward Richtofen", "Weaver",
         "Carver", "Misty", "Marlton", "Russman",
-        "Seraph", "Battery", "Outrider", "Reaper",
-        "Ruin"
+        "Seraph", "Battery", "Outrider", "Reaper", "Ruin"
     ],
-
     "Minecraft": [
         "Steve", "Alex", "Herobrine", "Enderman",
         "Creeper", "Zombie", "Skeleton", "Spider",
         "Ender Dragon", "Wither", "Villager", "Iron Golem",
         "Warden", "Piglin", "Hoglin", "Blaze",
         "Ghast", "Slime", "Magma Cube", "Shulker",
-        "Evoker", "Vindicator", "Witch", "Drowned",
-        "Phantom"
+        "Evoker", "Vindicator", "Witch", "Drowned", "Phantom"
     ],
-
     "Dragon Ball": [
         "Goku", "Vegeta", "Gohan", "Piccolo", "Trunks",
         "Goten", "Future Trunks", "Bulma", "Krillin",
         "Yamcha", "Tenshinhan", "Chiaotzu", "Master Roshi",
         "Frieza", "Cell", "Majin Buu", "Kid Buu",
-        "Beerus", "Whis", "Broly", "Bardock",
-        "Raditz", "Nappa", "Gogeta", "Vegito",
-        "Jiren", "Hit", "Zamasu", "Goku Black",
-        "Android 17", "Android 18", "Android 16",
-        "Perfect Cell", "Dabura", "Cooler", "Janemba",
-        "Pan", "Videl", "Kefla", "Caulifla"
+        "Beerus", "Whis", "Broly", "Bardock", "Raditz",
+        "Nappa", "Gogeta", "Vegito", "Jiren", "Hit",
+        "Zamasu", "Goku Black", "Android 17", "Android 18",
+        "Android 16", "Perfect Cell", "Dabura", "Cooler",
+        "Janemba", "Pan", "Videl", "Kefla", "Caulifla"
     ],
-
     "Pokémon": [
         "Pikachu", "Dracaufeu", "Mewtwo", "Mew", "Évoli",
         "Noctali", "Mentali", "Aquali", "Voltali",
@@ -100,7 +91,6 @@ const characterLists = {
         "Tiplouf", "Tortipouss", "Ouisticram",
         "Mimiqui", "Zacian", "Miraidon"
     ],
-
     "Brawl Stars": [
         "Shelly", "Colt", "Nita", "Bull", "Jessie",
         "Brock", "Dynamike", "Bo", "Tick", "8-Bit",
@@ -110,7 +100,6 @@ const characterLists = {
         "Nani", "Edgar", "Griff", "Grom", "Bonnie",
         "Gale", "Colette", "Belle", "Ash", "Lola"
     ],
-
     "GTA 6": [
         "Lucia", "Jason", "Cal Hampton", "Boobie Ike",
         "Dre'Quan Priest", "Real Dimez", "Bae-Luxe",
@@ -120,14 +109,12 @@ const characterLists = {
         "Yacht Party Guest", "Club Guest", "Beach Tourist",
         "Vice City Resident"
     ],
-
     "Dead Island 2": [
         "Jacob", "Amy", "Dani", "Ryan", "Carla",
         "Bruno", "Sam B", "Ryder White", "Emma Jaunt",
         "Patton", "Andrea", "Dr Reed", "Konradt",
         "Michael Anders", "Tisha"
     ],
-
     "Persona 5": [
         "Joker", "Ryuji Sakamoto", "Ann Takamaki",
         "Morgana", "Yusuke Kitagawa", "Makoto Niijima",
@@ -139,7 +126,6 @@ const characterLists = {
         "Iwai", "Maruki", "Jose", "Zenkichi Hasegawa",
         "Sophia", "Wolf"
     ],
-
     "Spider-Man": [
         "Peter Parker", "Miles Morales", "Gwen Stacy",
         "Mary Jane Watson", "Harry Osborn", "Norman Osborn",
@@ -153,7 +139,6 @@ const characterLists = {
         "Kaine Parker", "Madame Web", "Morbius",
         "Tombstone", "Hammerhead", "Scream", "Anti-Venom"
     ],
-
     "Uncharted": [
         "Nathan Drake", "Victor Sullivan", "Elena Fisher",
         "Chloe Frazer", "Sam Drake", "Nadine Ross",
@@ -163,7 +148,6 @@ const characterLists = {
         "Avery", "Hector Alcazar", "Asav",
         "Orca", "Nate's Daughter"
     ],
-
     "Mario Odyssey": [
         "Mario", "Luigi", "Princess Peach", "Bowser",
         "Cappy", "Tiara", "Toad", "Yoshi",
@@ -187,8 +171,44 @@ let collection = {};
 let currentBooster = [];
 let currentCardIndex = 0;
 
-let imageCache = {};
-let imageRequests = {};
+// ==========================================
+// IMAGES MANUELLES
+// ==========================================
+
+const FALLBACK_IMAGE =
+    "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="500" height="700">
+            <rect width="100%" height="100%" fill="#171717"/>
+            <text x="50%" y="46%" text-anchor="middle"
+                fill="#d6a52d" font-size="35" font-family="Arial">ZUBRA</text>
+            <text x="50%" y="55%" text-anchor="middle"
+                fill="#888" font-size="18" font-family="Arial">Image à ajouter</text>
+        </svg>
+    `);
+
+const CHARACTER_IMAGES = {
+    // Exemple :
+    // "gta-v-franklin": "images/franklin.jpg",
+    // "gta-v-michael": "images/michael.jpg",
+    // "gta-v-trevor": "images/trevor.jpg"
+};
+
+function getCharacterImage(character) {
+    return CHARACTER_IMAGES[character.id] || FALLBACK_IMAGE;
+}
+
+function displayCharacterImage(image, character) {
+    if (!image || !character) return;
+
+    image.src = getCharacterImage(character);
+    image.alt = character.name;
+
+    image.onerror = function () {
+        image.onerror = null;
+        image.src = FALLBACK_IMAGE;
+    };
+}
 
 // ==========================================
 // OUTILS
@@ -203,188 +223,8 @@ function slugify(text) {
         .replace(/^-|-$/g, "");
 }
 
-
-
 // ==========================================
-// SYSTEME D'IMAGES ZUBRA
-// ==========================================
-
-const IMAGE_CACHE_KEY = "zubraImageCacheV3";
-const IMAGE_CACHE_DURATION = 7 * 24 * 60 * 60 * 1000;
-
-const FALLBACK_IMAGE =
-    "data:image/svg+xml;charset=UTF-8," +
-    encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="500" height="700">
-            <rect width="100%" height="100%" fill="#171717"/>
-            <text x="50%" y="46%" text-anchor="middle"
-                fill="#d6a52d" font-size="35" font-family="Arial">
-                ZUBRA
-            </text>
-            <text x="50%" y="55%" text-anchor="middle"
-                fill="#888" font-size="18" font-family="Arial">
-                Image indisponible
-            </text>
-        </svg>
-    `);
-
-// Pages exactes pour les personnages GTA
-const IMAGE_PAGES = {
-    "Franklin": "Franklin Clinton",
-    "Michael": "Michael De Santa",
-    "Trevor": "Trevor Philips",
-    "Lamar": "Lamar Davis",
-    "Lester": "Lester Crest",
-    "Amanda": "Amanda De Santa",
-    "Jimmy": "Jimmy De Santa",
-    "Tracey": "Tracey De Santa",
-    "Ron": "Ron Jakowski",
-    "Wade": "Wade Hebert",
-    "Floyd": "Floyd Hebert",
-    "Dave Norton": "Dave Norton",
-    "Steve Haines": "Steve Haines",
-    "Devin Weston": "Devin Weston",
-    "Simeon": "Simeon Yetarian",
-    "Gerald": "Gerald (Grand Theft Auto V)",
-    "Stretch": "Stretch (Grand Theft Auto V)",
-    "Tanisha": "Tanisha Jackson",
-    "Chop": "Chop (Grand Theft Auto V)",
-    "Dr Friedlander": "Isiah Friedlander",
-    "Maude": "Maude Eccles",
-    "Packie": "Patrick McReary",
-    "Taliana": "Taliana Martinez",
-    "Karim": "Karim Denz",
-    "Eddie Toh": "Eddie Toh",
-    "Chef": "Chef (Grand Theft Auto V)",
-    "Gustavo Mota": "Gustavo Mota",
-    "Hao": "Hao (Grand Theft Auto V)",
-    "Yusuf Amir": "Yusuf Amir",
-    "Niko Bellic": "Niko Bellic",
-    "Roman Bellic": "Roman Bellic",
-    "Luis Lopez": "Luis Fernando Lopez",
-    "Tony Prince": "Tony Prince",
-    "Johnny Klebitz": "Johnny Klebitz",
-    "Ashley Butler": "Ashley Butler",
-    "Molly Schultz": "Molly Schultz",
-    "Martin Madrazo": "Martin Madrazo",
-    "Patricia Madrazo": "Patricia Madrazo",
-    "Fabien": "Fabien LaRouche"
-};
-
-// Chargement du cache
-function getImageCache() {
-    try {
-        return JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY)) || {};
-    } catch {
-        return {};
-    }
-}
-
-function saveImageCache(cache) {
-    localStorage.setItem(IMAGE_CACHE_KEY, JSON.stringify(cache));
-}
-
-// Création d'une clé unique
-function getCharacterImageKey(character) {
-    return `${character.category || "Autre"}_${character.name}`;
-}
-
-// Recherche d'une image exacte via Wikipedia
-async function findCharacterImage(character) {
-    const cache = getImageCache();
-    const key = getCharacterImageKey(character);
-
-    const cached = cache[key];
-
-    if (cached && Date.now() - cached.time < IMAGE_CACHE_DURATION) {
-        return cached.url;
-    }
-
-    // Utilise le nom de page exact si disponible
-    const pageTitle =
-        IMAGE_PAGES[character.name] ||
-        character.name;
-
-    const url =
-        "https://en.wikipedia.org/w/api.php" +
-        "?action=query" +
-        "&titles=" + encodeURIComponent(pageTitle) +
-        "&redirects=1" +
-        "&prop=pageimages" +
-        "&piprop=thumbnail" +
-        "&pithumbsize=700" +
-        "&format=json" +
-        "&origin=*";
-
-    try {
-        const response = await fetch(url);
-        if (!response.ok) return null;
-
-        const data = await response.json();
-        const pages = data.query?.pages || {};
-        const page = Object.values(pages)[0];
-
-        const imageUrl = page?.thumbnail?.source;
-
-        if (!imageUrl) return null;
-
-        cache[key] = {
-            url: imageUrl,
-            time: Date.now()
-        };
-
-        saveImageCache(cache);
-
-        return imageUrl;
-    } catch (error) {
-        console.warn("Erreur image :", character.name, error);
-        return null;
-    }
-}
-
-// Affichage de l'image d'une carte
-async function displayCharacterImage(container, character) {
-    if (!container || !character) return;
-
-    const image = container.querySelector("img");
-
-    if (!image) return;
-
-    image.src = FALLBACK_IMAGE;
-    image.alt = character.name;
-
-    const requestedCharacter = character.name;
-
-    const imageUrl = await findCharacterImage(character);
-
-    // Empêche une ancienne recherche de modifier une autre carte
-    if (!container.isConnected) return;
-
-    const currentName =
-        container.dataset.characterName;
-
-    if (currentName && currentName !== requestedCharacter) return;
-
-    if (imageUrl) {
-        image.src = imageUrl;
-    }
-}
-
-// Image de secours en cas d'erreur
-document.addEventListener("error", function(event) {
-    if (
-        event.target &&
-        event.target.tagName === "IMG" &&
-        !event.target.dataset.fallbackUsed
-    ) {
-        event.target.dataset.fallbackUsed = "true";
-        event.target.src = FALLBACK_IMAGE;
-    }
-}, true);
-
-
-// ==========================================
-// RARETÉS FIXES DES PERSONNAGES
+// RARETÉS FIXES
 // ==========================================
 
 const raritySequence = [];
@@ -394,7 +234,6 @@ for (let i = 0; i < 40; i++) raritySequence.push("Uncommon");
 for (let i = 0; i < 18; i++) raritySequence.push("Rare");
 for (let i = 0; i < 8; i++) raritySequence.push("Epic");
 for (let i = 0; i < 3; i++) raritySequence.push("Legendary");
-
 raritySequence.push("Mythic");
 
 function initializeCharacters() {
@@ -404,15 +243,13 @@ function initializeCharacters() {
 
     Object.entries(characterLists).forEach(([game, names]) => {
         names.forEach(name => {
-            const rarity =
-                raritySequence[globalIndex % raritySequence.length];
+            const id = `${slugify(game)}-${slugify(name)}`;
 
             characters.push({
-                id: `${slugify(game)}-${slugify(name)}`,
+                id,
                 name,
                 game,
-                rarity,
-                image: getImagePath(name)
+                rarity: raritySequence[globalIndex % raritySequence.length]
             });
 
             globalIndex++;
@@ -428,18 +265,14 @@ function initializeCharacters() {
 
 function initializeGameFilter() {
     const filter = document.getElementById("game-filter");
-
     if (!filter) return;
 
-    filter.innerHTML =
-        '<option value="all">Tous les univers</option>';
+    filter.innerHTML = '<option value="all">Tous les univers</option>';
 
     Object.keys(characterLists).forEach(game => {
         const option = document.createElement("option");
-
         option.value = game;
         option.textContent = game;
-
         filter.appendChild(option);
     });
 }
@@ -450,13 +283,8 @@ function initializeGameFilter() {
 
 function loadCollection() {
     try {
-        const saved = JSON.parse(
-            localStorage.getItem(STORAGE_KEY)
-        );
-
-        collection =
-            saved && typeof saved === "object" ? saved : {};
-
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        collection = saved && typeof saved === "object" ? saved : {};
     } catch (error) {
         console.error("Erreur de sauvegarde :", error);
         collection = {};
@@ -465,16 +293,12 @@ function loadCollection() {
     const validCollection = {};
 
     Object.values(collection).forEach(savedCard => {
-        const character = characters.find(
-            item => item.id === savedCard.id
-        );
+        if (!savedCard || !savedCard.id) return;
 
+        const character = characters.find(item => item.id === savedCard.id);
         if (!character) return;
 
-        const quantity = Math.max(
-            0,
-            Number(savedCard.quantity) || 0
-        );
+        const quantity = Math.max(0, Number(savedCard.quantity) || 0);
 
         if (quantity > 0) {
             validCollection[character.id] = {
@@ -485,21 +309,14 @@ function loadCollection() {
     });
 
     collection = validCollection;
-
     saveCollection();
 }
 
 function saveCollection() {
     try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(collection)
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
     } catch (error) {
-        console.error(
-            "Impossible de sauvegarder la collection :",
-            error
-        );
+        console.error("Impossible de sauvegarder :", error);
     }
 }
 
@@ -514,12 +331,11 @@ function addToCollection(character) {
     }
 
     collection[character.id].quantity++;
-
     saveCollection();
 }
 
 // ==========================================
-// TIRAGE DES RARETÉS
+// TIRAGE
 // ==========================================
 
 function getRandomRarity() {
@@ -528,41 +344,30 @@ function getRandomRarity() {
 
     for (const [rarity, probability] of Object.entries(DROP_RATES)) {
         total += probability;
-
-        if (random < total) {
-            return rarity;
-        }
+        if (random < total) return rarity;
     }
 
     return "Common";
 }
 
 function drawCharacter() {
-    if (characters.length === 0) return null;
+    if (!characters.length) return null;
 
     const rarity = getRandomRarity();
 
-    let available = characters.filter(
-        character => character.rarity === rarity
-    );
+    let available = characters.filter(character => character.rarity === rarity);
 
-    if (available.length === 0) {
-        available = characters;
-    }
+    if (!available.length) available = characters;
 
-    const index = Math.floor(
-        Math.random() * available.length
-    );
-
-    return available[index];
+    return available[Math.floor(Math.random() * available.length)];
 }
 
 // ==========================================
-// OUVERTURE DU BOOSTER
+// BOOSTER
 // ==========================================
 
 function createBooster() {
-    if (characters.length === 0) {
+    if (!characters.length) {
         alert("Aucun personnage n'est chargé.");
         return;
     }
@@ -580,25 +385,19 @@ function createBooster() {
 
     currentCardIndex = 0;
 
-    document.getElementById("booster-section")
-        ?.classList.add("hidden");
-
-    document.getElementById("reveal-container")
-        ?.classList.remove("hidden");
-
-    document.getElementById("finished")
-        ?.classList.add("hidden");
+    document.getElementById("booster-section").classList.add("hidden");
+    document.getElementById("reveal-container").classList.remove("hidden");
+    document.getElementById("finished").classList.add("hidden");
 
     displayCurrentCard();
 }
 
 // ==========================================
-// AFFICHAGE D'UNE CARTE
+// AFFICHAGE CARTE
 // ==========================================
 
 function displayCurrentCard() {
     const character = currentBooster[currentCardIndex];
-
     if (!character) return;
 
     const image = document.getElementById("character-image");
@@ -608,37 +407,25 @@ function displayCurrentCard() {
     const counter = document.getElementById("card-counter");
     const card = document.getElementById("card");
 
-    if (image) {
-        displayCharacterImage(image, character);
-    }
+    displayCharacterImage(image, character);
 
     if (name) name.textContent = character.name;
     if (game) game.textContent = character.game;
 
     if (rarity) {
         rarity.textContent = character.rarity.toUpperCase();
-
-        rarity.className =
-            `rarity-${character.rarity.toLowerCase()}`;
+        rarity.className = `rarity-${character.rarity.toLowerCase()}`;
     }
 
     if (counter) {
-        counter.textContent =
-            `Carte ${currentCardIndex + 1} / ${currentBooster.length}`;
+        counter.textContent = `Carte ${currentCardIndex + 1} / ${currentBooster.length}`;
     }
 
     if (card) {
         card.classList.remove("flipped");
-
-        requestAnimationFrame(() => {
-            card.classList.add("flipped");
-        });
+        requestAnimationFrame(() => card.classList.add("flipped"));
     }
 }
-
-// ==========================================
-// CARTE SUIVANTE
-// ==========================================
 
 function nextCard() {
     currentCardIndex++;
@@ -652,18 +439,14 @@ function nextCard() {
 }
 
 // ==========================================
-// FIN DU BOOSTER
+// FIN BOOSTER
 // ==========================================
 
 function finishBooster() {
-    document.getElementById("reveal-container")
-        ?.classList.add("hidden");
-
-    document.getElementById("finished")
-        ?.classList.remove("hidden");
+    document.getElementById("reveal-container").classList.add("hidden");
+    document.getElementById("finished").classList.remove("hidden");
 
     const results = document.getElementById("booster-results");
-
     if (!results) return;
 
     results.innerHTML = "";
@@ -673,7 +456,6 @@ function finishBooster() {
         item.className = "mini-card";
 
         const image = document.createElement("img");
-
         displayCharacterImage(image, character);
 
         const title = document.createElement("strong");
@@ -683,14 +465,10 @@ function finishBooster() {
         game.textContent = character.game;
 
         const rarity = document.createElement("span");
-
-        rarity.className =
-            `rarity-label rarity-${character.rarity.toLowerCase()}`;
-
+        rarity.className = `rarity-label rarity-${character.rarity.toLowerCase()}`;
         rarity.textContent = character.rarity.toUpperCase();
 
         item.append(image, title, game, rarity);
-
         results.appendChild(item);
     });
 
@@ -703,7 +481,6 @@ function finishBooster() {
 
 function showPage(pageId) {
     const targetPage = document.getElementById(pageId);
-
     if (!targetPage) return;
 
     document.querySelectorAll(".app-page").forEach(page => {
@@ -713,10 +490,7 @@ function showPage(pageId) {
     targetPage.classList.add("active");
 
     document.querySelectorAll(".nav-button").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === pageId
-        );
+        button.classList.toggle("active", button.dataset.page === pageId);
     });
 
     if (pageId === "collection-page") {
@@ -725,14 +499,9 @@ function showPage(pageId) {
 }
 
 function goHome() {
-    document.getElementById("finished")
-        ?.classList.add("hidden");
-
-    document.getElementById("reveal-container")
-        ?.classList.add("hidden");
-
-    document.getElementById("booster-section")
-        ?.classList.remove("hidden");
+    document.getElementById("finished").classList.add("hidden");
+    document.getElementById("reveal-container").classList.add("hidden");
+    document.getElementById("booster-section").classList.remove("hidden");
 
     showPage("home-page");
 }
@@ -743,65 +512,37 @@ function goHome() {
 
 function displayCollection() {
     const container = document.getElementById("collection");
-
     if (!container) return;
 
     container.innerHTML = "";
 
-    const search = (
-        document.getElementById("collection-search")?.value || ""
-    ).toLowerCase().trim();
-
-    const gameFilter =
-        document.getElementById("game-filter")?.value || "all";
-
-    const rarityFilter =
-        document.getElementById("rarity-filter")?.value || "all";
-
-    const sortFilter =
-        document.getElementById("sort-filter")?.value || "name";
+    const search = (document.getElementById("collection-search")?.value || "").toLowerCase().trim();
+    const gameFilter = document.getElementById("game-filter")?.value || "all";
+    const rarityFilter = document.getElementById("rarity-filter")?.value || "all";
+    const sortFilter = document.getElementById("sort-filter")?.value || "name";
 
     let ownedCharacters = Object.values(collection).filter(character => {
         const matchesSearch =
             character.name.toLowerCase().includes(search) ||
             character.game.toLowerCase().includes(search);
 
-        const matchesGame =
-            gameFilter === "all" ||
-            character.game === gameFilter;
-
-        const matchesRarity =
-            rarityFilter === "all" ||
-            character.rarity === rarityFilter;
+        const matchesGame = gameFilter === "all" || character.game === gameFilter;
+        const matchesRarity = rarityFilter === "all" || character.rarity === rarityFilter;
 
         return matchesSearch && matchesGame && matchesRarity;
     });
 
     if (sortFilter === "name") {
-        ownedCharacters.sort((a, b) =>
-            a.name.localeCompare(b.name)
-        );
+        ownedCharacters.sort((a, b) => a.name.localeCompare(b.name));
     }
 
     if (sortFilter === "rarity") {
-        const order = [
-            "Mythic",
-            "Legendary",
-            "Epic",
-            "Rare",
-            "Uncommon",
-            "Common"
-        ];
-
-        ownedCharacters.sort((a, b) =>
-            order.indexOf(a.rarity) - order.indexOf(b.rarity)
-        );
+        const order = ["Mythic", "Legendary", "Epic", "Rare", "Uncommon", "Common"];
+        ownedCharacters.sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity));
     }
 
     if (sortFilter === "quantity") {
-        ownedCharacters.sort((a, b) =>
-            b.quantity - a.quantity
-        );
+        ownedCharacters.sort((a, b) => b.quantity - a.quantity);
     }
 
     ownedCharacters.forEach(character => {
@@ -809,7 +550,6 @@ function displayCollection() {
         card.className = "mini-card";
 
         const image = document.createElement("img");
-
         displayCharacterImage(image, character);
 
         const title = document.createElement("strong");
@@ -819,62 +559,37 @@ function displayCollection() {
         game.textContent = character.game;
 
         const rarity = document.createElement("span");
-
-        rarity.className =
-            `rarity-label rarity-${character.rarity.toLowerCase()}`;
-
+        rarity.className = `rarity-label rarity-${character.rarity.toLowerCase()}`;
         rarity.textContent = character.rarity.toUpperCase();
 
         const quantity = document.createElement("p");
         quantity.className = "quantity";
-        quantity.textContent =
-            `Possédée : ${character.quantity}`;
+        quantity.textContent = `Possédée : ${character.quantity}`;
 
         card.append(image, title, game, rarity, quantity);
-
         container.appendChild(card);
     });
 
-    const emptyMessage =
-        document.getElementById("empty-collection");
+    const emptyMessage = document.getElementById("empty-collection");
 
     if (emptyMessage) {
-        emptyMessage.style.display =
-            ownedCharacters.length === 0 ? "block" : "none";
+        emptyMessage.style.display = ownedCharacters.length === 0 ? "block" : "none";
 
-        if (
-            Object.keys(collection).length > 0 &&
-            ownedCharacters.length === 0
-        ) {
-            emptyMessage.textContent =
-                "Aucun personnage ne correspond à ta recherche.";
-        } else {
-            emptyMessage.textContent =
-                "Tu n'as pas encore de cartes. Ouvre ton premier booster !";
-        }
+        emptyMessage.textContent =
+            Object.keys(collection).length > 0
+                ? "Aucun personnage ne correspond à ta recherche."
+                : "Tu n'as pas encore de cartes. Ouvre ton premier booster !";
     }
 
     const uniqueCount = Object.keys(collection).length;
-
     const totalCount = Object.values(collection).reduce(
         (total, character) => total + character.quantity,
         0
     );
 
-    const countElement =
-        document.getElementById("collection-count");
-
-    const uniqueElement =
-        document.getElementById("collection-unique");
-
-    if (countElement) {
-        countElement.textContent = `${totalCount} cartes`;
-    }
-
-    if (uniqueElement) {
-        uniqueElement.textContent =
-            `${uniqueCount} / ${characters.length} personnages`;
-    }
+    document.getElementById("collection-count").textContent = `${totalCount} cartes`;
+    document.getElementById("collection-unique").textContent =
+        `${uniqueCount} / ${characters.length} personnages`;
 }
 
 // ==========================================
@@ -900,55 +615,42 @@ function initializeFilters() {
 // ==========================================
 
 function initializeButtons() {
-    document.addEventListener("click", function (event) {
+    document.addEventListener("click", event => {
+        const target = event.target;
 
-        const navButton = event.target.closest(".nav-button");
+        if (!(target instanceof Element)) return;
+
+        const navButton = target.closest(".nav-button");
 
         if (navButton) {
             showPage(navButton.dataset.page);
             return;
         }
 
-        // Ouvrir le booster
-        if (
-            event.target.closest("#open-booster") ||
-            event.target.closest(".booster")
-        ) {
-            if (
-                document.getElementById("booster-section")
-                    ?.classList.contains("hidden")
-            ) {
-                return;
-            }
-
+        if (target.closest("#open-booster") || target.closest(".booster")) {
             createBooster();
             return;
         }
 
-        // Cliquer sur la carte pour passer à la suivante
+        if (target.closest("#next-card")) {
+            nextCard();
+            return;
+        }
+
         if (
-            event.target.closest("#card") &&
-            !document.getElementById("reveal-container")
-                ?.classList.contains("hidden")
+            target.closest("#card") &&
+            !document.getElementById("reveal-container").classList.contains("hidden")
         ) {
             nextCard();
             return;
         }
 
-        // Bouton carte suivante
-        if (event.target.closest("#next-card")) {
-            nextCard();
-            return;
-        }
-
-        // Recommencer
-        if (event.target.closest("#restart")) {
+        if (target.closest("#restart")) {
             createBooster();
             return;
         }
 
-        // Retour accueil
-        if (event.target.closest("#back-home")) {
+        if (target.closest("#back-home")) {
             goHome();
         }
     });
@@ -959,31 +661,37 @@ function initializeButtons() {
 // ==========================================
 
 function startZubra() {
-    initializeCharacters();
-    initializeGameFilter();
-    loadCollection();
-    initializeFilters();
-    initializeButtons();
-    displayCollection();
+    try {
+        initializeCharacters();
+        initializeGameFilter();
+        loadCollection();
+        initializeFilters();
+        initializeButtons();
+        displayCollection();
 
-    const status = document.getElementById("app-status");
+        const status = document.getElementById("app-status");
 
-    if (status) {
-        status.textContent =
-            `ZUBRA prêt — ${characters.length} personnages chargés`;
+        if (status) {
+            status.textContent = `ZUBRA prêt — ${characters.length} personnages chargés`;
+        }
+
+        console.log("ZUBRA est prêt !");
+        console.log("Personnages :", characters.length);
+        console.log("Univers :", Object.keys(characterLists).length);
+
+    } catch (error) {
+        console.error("Erreur au démarrage de ZUBRA :", error);
+
+        const status = document.getElementById("app-status");
+
+        if (status) {
+            status.textContent = "Erreur de chargement : consulte app.js";
+        }
     }
-
-    console.log("ZUBRA est prêt !");
-    console.log("Personnages :", characters.length);
-    console.log("Univers :", Object.keys(characterLists).length);
 }
 
 if (document.readyState === "loading") {
-    document.addEventListener(
-        "DOMContentLoaded",
-        startZubra,
-        { once: true }
-    );
+    document.addEventListener("DOMContentLoaded", startZubra, { once: true });
 } else {
     startZubra();
 }
