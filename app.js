@@ -10,10 +10,9 @@ const DROP_RATES = {
     Mythic: 0.5
 };
 
-// CONSERVE ICI TON BLOC characterLists COMPLET ACTUEL
-// De GTA jusqu'à Mario Odyssey, sans rien supprimer.
+// COLLE ICI TON characterLists COMPLET
+// Ne supprime aucune catégorie ni aucun personnage.
 
-// Création de la liste complète
 function slugify(text) {
     return text.normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -25,20 +24,23 @@ function slugify(text) {
 const characters = [];
 
 for (const [game, list] of Object.entries(characterLists)) {
-    list.trim().split(";").map(x => x.trim()).filter(Boolean).forEach(entry => {
-        const separator = entry.indexOf(":");
-        if (separator < 0) return;
+    list.trim().split(";")
+        .map(x => x.trim())
+        .filter(Boolean)
+        .forEach(entry => {
+            const separator = entry.indexOf(":");
+            if (separator < 0) return;
 
-        const rarity = entry.slice(0, separator).trim();
-        const name = entry.slice(separator + 1).trim();
+            const rarity = entry.slice(0, separator).trim();
+            const name = entry.slice(separator + 1).trim();
 
-        characters.push({
-            name,
-            game,
-            rarity,
-            image: `images/${slugify(name)}.jpg`
+            characters.push({
+                name,
+                game,
+                rarity,
+                image: `images/${slugify(name)}.jpg`
+            });
         });
-    });
 }
 
 const STORAGE_KEY = "zubraCollection";
@@ -47,16 +49,6 @@ let collection = {};
 let currentBooster = [];
 let currentCardIndex = 0;
 
-try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-
-    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-        collection = saved;
-    }
-} catch (error) {
-    console.warn("Sauvegarde ZUBRA illisible :", error);
-}
-
 const $ = id => document.getElementById(id);
 
 const boosterSection = $("booster-section");
@@ -64,12 +56,18 @@ const revealContainer = $("reveal-container");
 const finishedSection = $("finished");
 const nextButton = $("next-card");
 
-function saveCollection() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
-    } catch (error) {
-        console.error("Impossible de sauvegarder la collection :", error);
+try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        collection = saved;
     }
+} catch (error) {
+    console.warn("Sauvegarde illisible :", error);
+}
+
+function saveCollection() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collection));
 }
 
 function pickCharacter() {
@@ -77,32 +75,32 @@ function pickCharacter() {
         characters.some(character => character.rarity === rarity)
     );
 
+    if (!available.length) return null;
+
     const total = available.reduce((sum, [, weight]) => sum + weight, 0);
     let roll = Math.random() * total;
-    let rarity = available[available.length - 1]?.[0];
+    let rarity = available[available.length - 1][0];
 
     for (const [name, weight] of available) {
         roll -= weight;
-
         if (roll < 0) {
             rarity = name;
             break;
         }
     }
 
-    const pool = characters.filter(character => character.rarity === rarity);
-
+    const pool = characters.filter(c => c.rarity === rarity);
     return pool[Math.floor(Math.random() * pool.length)] || null;
 }
 
 function openBooster() {
     currentBooster = Array.from(
         { length: CARDS_PER_BOOSTER },
-        pickCharacter
+        () => pickCharacter()
     ).filter(Boolean);
 
     if (!currentBooster.length) {
-        alert("Aucun personnage n'a pu être chargé. Vérifie app.js.");
+        alert("Aucun personnage chargé. Vérifie characterLists.");
         return;
     }
 
@@ -125,40 +123,34 @@ function openBooster() {
 
 function showCard() {
     const character = currentBooster[currentCardIndex];
-
     if (!character) return;
 
     const card = $("card");
     const image = $("character-image");
 
-    if (image) {
-        image.onerror = () => {
-            image.onerror = null;
-            image.src = "images/default.svg";
-        };
+    image.onerror = () => {
+        image.onerror = null;
+        image.src = "images/default.svg";
+    };
 
-        image.src = character.image;
-        image.alt = character.name;
-    }
+    image.src = character.image;
+    image.alt = character.name;
 
     $("character-game").textContent = character.game;
     $("character-name").textContent = character.name;
 
     const rarity = $("character-rarity");
-
     rarity.textContent = character.rarity;
     rarity.className = `rarity-${character.rarity.toLowerCase()}`;
 
     $("card-counter").textContent =
         `Carte ${currentCardIndex + 1} / ${currentBooster.length}`;
 
-    if (card) {
-        card.className = `card rarity-${character.rarity.toLowerCase()}`;
+    card.className = `card rarity-${character.rarity.toLowerCase()}`;
 
-        requestAnimationFrame(() => {
-            card.classList.add("flipped");
-        });
-    }
+    requestAnimationFrame(() => {
+        card.classList.add("flipped");
+    });
 
     nextButton.textContent =
         currentCardIndex === currentBooster.length - 1
@@ -181,7 +173,7 @@ function finishBooster() {
     displayBoosterResults();
 }
 
-// NOUVEAU : RETOUR À L'ACCUEIL
+// RETOUR À L'ACCUEIL
 function backHome() {
     currentBooster = [];
     currentCardIndex = 0;
@@ -190,9 +182,7 @@ function backHome() {
     revealContainer.classList.add("hidden");
     boosterSection.classList.remove("hidden");
 
-    const card = $("card");
-    if (card) card.classList.remove("flipped");
-
+    $("card").classList.remove("flipped");
     nextButton.textContent = "CARTE SUIVANTE";
 
     showPage("home-page");
@@ -236,7 +226,6 @@ function makeMiniCard(character, quantity = null) {
 
 function displayBoosterResults() {
     const results = $("booster-results");
-
     results.replaceChildren();
 
     currentBooster.forEach(character => {
@@ -246,7 +235,6 @@ function displayBoosterResults() {
 
 function displayCollection() {
     const container = $("collection");
-
     if (!container) return;
 
     const entries = Object.entries(collection).map(([key, quantity]) => {
@@ -261,10 +249,7 @@ function displayCollection() {
             : null;
     }).filter(Boolean);
 
-    const total = entries.reduce(
-        (sum, entry) => sum + entry.quantity,
-        0
-    );
+    const total = entries.reduce((sum, entry) => sum + entry.quantity, 0);
 
     $("collection-count").textContent =
         `${total} carte${total > 1 ? "s" : ""}`;
@@ -309,19 +294,14 @@ function displayCollection() {
     );
 
     filtered.sort((a, b) => {
-        if (sort === "quantity") {
-            return b.quantity - a.quantity;
-        }
+        if (sort === "quantity") return b.quantity - a.quantity;
 
         if (sort === "rarity") {
             return rarityOrder[b.character.rarity] -
                 rarityOrder[a.character.rarity];
         }
 
-        return a.character.name.localeCompare(
-            b.character.name,
-            "fr"
-        );
+        return a.character.name.localeCompare(b.character.name, "fr");
     });
 
     container.replaceChildren();
@@ -329,8 +309,7 @@ function displayCollection() {
     if (!filtered.length) {
         container.textContent = entries.length
             ? "Aucune carte ne correspond à ta recherche."
-            : "Ta collection est vide. Ouvre un booster pour obtenir tes premières cartes !";
-
+            : "Ta collection est vide. Ouvre un booster !";
         return;
     }
 
@@ -342,9 +321,7 @@ function displayCollection() {
 function showPage(targetPage) {
     const page = $(targetPage);
 
-    if (!page || !page.classList.contains("app-page")) {
-        return;
-    }
+    if (!page || !page.classList.contains("app-page")) return;
 
     document.querySelectorAll(".app-page").forEach(element => {
         element.classList.toggle("active", element === page);
@@ -362,33 +339,31 @@ function showPage(targetPage) {
     }
 }
 
+// UN SEUL GESTIONNAIRE POUR TOUS LES BOUTONS
 document.addEventListener("click", event => {
     const button = event.target.closest("button");
-
     if (!button) return;
 
-    if (button.id === "open-booster" || button.id === "restart") {
-        event.preventDefault();
-        openBooster();
-        return;
-    }
+    event.preventDefault();
 
-    if (button.id === "next-card") {
-        event.preventDefault();
-        nextCard();
-        return;
-    }
+    switch (button.id) {
+        case "open-booster":
+        case "restart":
+            openBooster();
+            break;
 
-    // NOUVEAU BOUTON ACCUEIL
-    if (button.id === "back-home") {
-        event.preventDefault();
-        backHome();
-        return;
-    }
+        case "next-card":
+            nextCard();
+            break;
 
-    if (button.matches("[data-page]")) {
-        event.preventDefault();
-        showPage(button.dataset.page);
+        case "back-home":
+            backHome();
+            break;
+
+        default:
+            if (button.dataset.page) {
+                showPage(button.dataset.page);
+            }
     }
 });
 
@@ -398,12 +373,6 @@ document.addEventListener("click", event => {
         $(id)?.addEventListener("change", displayCollection);
     });
 
-document.querySelectorAll("button").forEach(button => {
-    button.type = "button";
-});
-
 displayCollection();
 
-console.log(
-    `ZUBRA prêt : ${characters.length} personnages chargés.`
-);
+console.log(`ZUBRA prêt : ${characters.length} personnages chargés.`);
