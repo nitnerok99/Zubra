@@ -349,3 +349,33 @@ if (restartButton) {
 
 // Affichage de la collection au démarrage
 displayCollection();
+
+
+/* NAVIGATION ENTRE LES ONGLETS */
+
+const navButtons = document.querySelectorAll(".nav-button");
+const appPages = document.querySelectorAll(".app-page");
+
+navButtons.forEach(button => {
+    button.addEventListener("click", () => {
+
+        const targetPage = button.dataset.page;
+
+        appPages.forEach(page => {
+            page.classList.remove("active");
+        });
+
+        navButtons.forEach(navButton => {
+            navButton.classList.remove("active");
+        });
+
+        document.getElementById(targetPage).classList.add("active");
+        button.classList.add("active");
+
+        if (targetPage === "collection-page") {
+            displayCollection();
+        }
+
+    });
+});
+
