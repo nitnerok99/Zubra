@@ -11,152 +11,143 @@
 </head>
 <body>
 
-    <header class="topbar">
-        <div class="logo">ZUBRA</div>
-        <div class="subtitle">ULTIMATE CHARACTER COLLECTION</div>
-    </header>
+<header class="topbar">
+    <div class="logo">ZUBRA</div>
+    <div class="subtitle">ULTIMATE CHARACTER COLLECTION</div>
+</header>
 
-    <main class="app">
+<main class="app">
 
-        <nav class="navigation">
-            <button type="button" class="nav-button active" data-page="home-page">Accueil</button>
-            <button type="button" class="nav-button" data-page="collection-page">Collection</button>
-            <button type="button" class="nav-button" data-page="market-page">Marché</button>
-        </nav>
+    <nav class="navigation">
+        <button type="button" class="nav-button active" data-page="home-page">Accueil</button>
+        <button type="button" class="nav-button" data-page="collection-page">Collection</button>
+        <button type="button" class="nav-button" data-page="market-page">Marché</button>
+    </nav>
 
-        <section id="home-page" class="app-page active">
+    <section id="home-page" class="app-page active">
 
-            <div class="welcome">
-                <h1>BOOSTER ZUBRA</h1>
-                <p>Ouvre ton booster et découvre tes prochaines cartes.</p>
-            </div>
+        <div class="welcome">
+            <h1>BOOSTER ZUBRA</h1>
+            <p>Ouvre ton booster et découvre tes prochaines cartes.</p>
+        </div>
 
-            <div id="booster-section" class="booster-section">
-                <div id="booster" class="booster">
-                    <div class="booster-content">
-                        <span class="booster-logo">Z</span>
-                        <h2>ZUBRA</h2>
-                        <p>CHARACTER PACK</p>
-                        <span class="booster-count">5 CARTES</span>
-                    </div>
+        <div id="booster-section" class="booster-section">
+            <div id="booster" class="booster">
+                <div class="booster-content">
+                    <span class="booster-logo">Z</span>
+                    <h2>ZUBRA</h2>
+                    <p>CHARACTER PACK</p>
+                    <span class="booster-count">5 CARTES</span>
                 </div>
-
-                <button type="button" id="open-booster" class="main-button">
-                    OUVRIR LE BOOSTER
-                </button>
             </div>
 
-            <div id="reveal-container" class="hidden">
+            <button type="button" id="open-booster" class="main-button">
+                OUVRIR LE BOOSTER
+            </button>
+        </div>
 
-                <div id="card" class="card">
-                    <div class="card-inner">
+        <div id="reveal-container" class="hidden">
 
-                        <div class="card-back">
-                            <span>Z</span>
-                            <p>ZUBRA</p>
+            <div id="card" class="card">
+                <div class="card-inner">
+
+                    <div class="card-back">
+                        <span>Z</span>
+                        <p>ZUBRA</p>
+                    </div>
+
+                    <div class="card-front">
+                        <div class="card-image-container">
+                            <img id="character-image" src="images/default.svg" alt="Personnage">
                         </div>
 
-                        <div class="card-front">
-                            <div class="card-image-container">
-                                <img id="character-image" src="images/default.svg" alt="Personnage">
-                            </div>
-
-                            <div class="card-information">
-                                <span id="character-game"></span>
-                                <h2 id="character-name"></h2>
-                                <span id="character-rarity"></span>
-                            </div>
+                        <div class="card-information">
+                            <span id="character-game"></span>
+                            <h2 id="character-name"></h2>
+                            <span id="character-rarity"></span>
                         </div>
-
                     </div>
+
                 </div>
-
-                <p id="card-counter">Carte 1 / 5</p>
-
-                <button type="button" id="next-card" class="main-button">
-                    CARTE SUIVANTE
-                </button>
-
             </div>
 
-            <div id="finished" class="hidden">
-                <h2>BOOSTER TERMINÉ !</h2>
-                <p>Voici les cartes obtenues.</p>
+            <p id="card-counter">Carte 1 / 5</p>
 
-                <div id="booster-results"></div>
+            <button type="button" id="next-card" class="main-button">
+                CARTE SUIVANTE
+            </button>
 
-                <button type="button" id="restart" class="main-button">
-                    OUVRIR UN AUTRE BOOSTER
-                </button>
+        </div>
 
-                <button type="button" id="back-home" class="main-button">
-                    ACCUEIL
-                </button>
-            </div>
+        <div id="finished" class="hidden">
+            <h2>BOOSTER TERMINÉ !</h2>
+            <p>Voici les cartes obtenues.</p>
 
-            <section class="probabilities">
-                <h2>PROBABILITÉS DE DROP</h2>
+            <div id="booster-results"></div>
 
-                <div class="probability-row"><span>Common</span><b>65 %</b></div>
-                <div class="probability-row"><span>Uncommon</span><b>20 %</b></div>
-                <div class="probability-row"><span>Rare</span><b>9 %</b></div>
-                <div class="probability-row"><span>Epic</span><b>4 %</b></div>
-                <div class="probability-row"><span>Legendary</span><b>1,5 %</b></div>
-                <div class="probability-row"><span>Mythic</span><b>0,5 %</b></div>
-            </section>
+            <button type="button" id="restart" class="main-button">
+                OUVRIR UN AUTRE BOOSTER
+            </button>
 
+            <button type="button" id="back-home" class="main-button">
+                ACCUEIL
+            </button>
+        </div>
+
+        <section class="probabilities">
+            <h2>PROBABILITÉS DE DROP</h2>
+            <div class="probability-row"><span>Common</span><b>65 %</b></div>
+            <div class="probability-row"><span>Uncommon</span><b>20 %</b></div>
+            <div class="probability-row"><span>Rare</span><b>9 %</b></div>
+            <div class="probability-row"><span>Epic</span><b>4 %</b></div>
+            <div class="probability-row"><span>Legendary</span><b>1,5 %</b></div>
+            <div class="probability-row"><span>Mythic</span><b>0,5 %</b></div>
         </section>
 
-        <section id="collection-page" class="app-page">
+    </section>
 
-            <h1>MA COLLECTION</h1>
+    <section id="collection-page" class="app-page">
+        <h1>MA COLLECTION</h1>
 
-            <div class="collection-stats">
-                <span id="collection-count">0 cartes</span>
-                <span id="collection-unique">0 personnages</span>
-            </div>
+        <div class="collection-stats">
+            <span id="collection-count">0 cartes</span>
+            <span id="collection-unique">0 personnages</span>
+        </div>
 
-            <input
-                type="search"
-                id="collection-search"
-                placeholder="Rechercher un personnage..."
-                autocomplete="off"
-            >
+        <input type="search" id="collection-search"
+            placeholder="Rechercher un personnage..." autocomplete="off">
 
-            <div class="filters">
+        <div class="filters">
+            <select id="game-filter">
+                <option value="all">Tous les univers</option>
+            </select>
 
-                <select id="game-filter">
-                    <option value="all">Tous les univers</option>
-                </select>
+            <select id="rarity-filter">
+                <option value="all">Toutes les raretés</option>
+                <option value="Common">Common</option>
+                <option value="Uncommon">Uncommon</option>
+                <option value="Rare">Rare</option>
+                <option value="Epic">Epic</option>
+                <option value="Legendary">Legendary</option>
+                <option value="Mythic">Mythic</option>
+            </select>
 
-                <select id="rarity-filter">
-                    <option value="all">Toutes les raretés</option>
-                    <option value="Common">Common</option>
-                    <option value="Uncommon">Uncommon</option>
-                    <option value="Rare">Rare</option>
-                    <option value="Epic">Epic</option>
-                    <option value="Legendary">Legendary</option>
-                    <option value="Mythic">Mythic</option>
-                </select>
+            <select id="sort-filter">
+                <option value="name">Nom A-Z</option>
+                <option value="rarity">Rareté</option>
+                <option value="quantity">Quantité</option>
+            </select>
+        </div>
 
-                <select id="sort-filter">
-                    <option value="name">Nom A-Z</option>
-                    <option value="rarity">Rareté</option>
-                    <option value="quantity">Quantité</option>
-                </select>
+        <div id="collection" class="cards-grid"></div>
+    </section>
 
-            </div>
+    <section id="market-page" class="app-page">
+        <h1>MARCHÉ</h1>
+        <p class="market-message">Le marché arrivera prochainement.</p>
+    </section>
 
-            <div id="collection" class="cards-grid"></div>
-
-        </section>
-
-        <section id="market-page" class="app-page">
-            <h1>MARCHÉ</h1>
-            <p class="market-message">Le marché arrivera prochainement.</p>
-        </section>
-
-    </main>
+</main>
 
 </body>
 </html>
