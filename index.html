@@ -1,80 +1,229 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0c11"><meta name="description" content="Zubra — collectionne tes personnages gaming.">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="style.css">
-  <title>Zubra — Accueil</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoGame Card Pack Opener</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0f172a; color: white; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+    
+    header { width: 100%; max-width: 1000px; display: flex; justify-content: space-between; align-items: center; padding: 15px 25px; background: #1e293b; border-radius: 12px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+    h1 { font-size: 1.5rem; color: #38bdf8; }
+    .coins { font-size: 1.2rem; font-weight: bold; color: #facc15; background: #0f172a; padding: 8px 16px; border-radius: 20px; }
+
+    /* Zone du Booster */
+    .pack-zone { display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; }
+    .booster {
+      width: 200px; height: 280px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899);
+      border-radius: 15px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 10px 25px rgba(168, 85, 247, 0.4); border: 3px solid rgba(255,255,255,0.2);
+      user-select: none; text-align: center; padding: 15px;
+    }
+    .booster:hover { transform: scale(1.05) rotate(2deg); box-shadow: 0 15px 35px rgba(168, 85, 247, 0.7); }
+    .booster:active { transform: scale(0.95); }
+    .booster h2 { font-size: 1.4rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .booster p { font-size: 0.9rem; background: rgba(0,0,0,0.4); padding: 5px 12px; border-radius: 10px; }
+
+    .btn-free { margin-top: 15px; background: #10b981; color: white; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .btn-free:hover { background: #059669; }
+
+    /* Zone d'ouverture des cartes */
+    .cards-stage { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 40px; min-height: 260px; }
+    
+    .card {
+      width: 180px; height: 250px; perspective: 1000px; cursor: pointer;
+    }
+    .card-inner {
+      width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d;
+    }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    
+    .card-front, .card-back {
+      width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 12px;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 12px; box-shadow: 0 6px 15px rgba(0,0,0,0.4);
+    }
+    .card-back {
+      background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
+      border: 3px solid #475569; justify-content: center; align-items: center; font-size: 2rem; font-weight: bold; color: #94a3b8;
+    }
+    .card-front {
+      background: #1e293b; transform: rotateY(180deg); border: 3px solid #94a3b8; text-align: center;
+    }
+
+    /* Raretés */
+    .rarity-Commune { border-color: #94a3b8; }
+    .rarity-Rare { border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+    .rarity-Épique { border-color: #c084fc; box-shadow: 0 0 20px rgba(192, 132, 252, 0.6); }
+    .rarity-Légendaire {
+      border-color: #facc15;
+      background: linear-gradient(135deg, #1e293b 0%, #422006 100%);
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.8);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse { 0% { box-shadow: 0 0 15px #facc15; } 50% { box-shadow: 0 0 30px #facc15; } 100% { box-shadow: 0 0 15px #facc15; } }
+
+    .card-img { font-size: 4rem; margin: 15px 0; }
+    .card-title { font-weight: bold; font-size: 1rem; }
+    .card-game { font-size: 0.75rem; color: #94a3b8; }
+    .card-stats { display: flex; justify-content: space-around; background: rgba(0,0,0,0.3); padding: 5px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; }
+    .badge { font-size: 0.7rem; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+    .rarity-Commune .badge { background: #475569; }
+    .rarity-Rare .badge { background: #0284c7; }
+    .rarity-Épique .badge { background: #9333ea; }
+    .rarity-Légendaire .badge { background: #ca8a04; color: black; }
+
+    /* Collection */
+    .collection-section { width: 100%; max-width: 1000px; background: #1e293b; padding: 20px; border-radius: 12px; }
+    .collection-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+    .mini-card { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; border: 2px solid #334155; }
+    .mini-card.owned-Rare { border-color: #38bdf8; }
+    .mini-card.owned-Épique { border-color: #c084fc; }
+    .mini-card.owned-Légendaire { border-color: #facc15; }
+  </style>
 </head>
 <body>
-  <header class="app-header">
-    <a class="brand" href="#"><span class="brand-symbol">箱</span></a>
-    <div class="header-right">
-      <div class="wallet"><span class="level-ring">1</span><span class="wallet-divider"></span><b id="coinBalance">475</b><span class="diamond">◆</span></div>
-      <button class="round-icon" aria-label="Notifications">♧</button>
-      <div class="avatar">Z</div>
-    </div>
+
+  <header>
+    <h1>🎮 GAMING PACKS</h1>
+    <div class="coins">💰 <span id="coin-count">500</span> Pièces</div>
   </header>
 
-  <main>
-    <section class="daily-hero">
-      <div class="hero-art" aria-label="Aperçu de trois cartes">
-        <div class="preview-card preview-left"><div class="portrait p1">影</div><b>Satoru G.</b></div>
-        <div class="preview-card preview-middle"><div class="portrait p2">火</div><b>Luffy M.</b></div>
-        <div class="preview-card preview-right"><div class="portrait p3">雷</div><b>Killua Z.</b></div>
-      </div>
-      <div class="hero-copy">
-        <div class="eyebrow">PACK DU JOUR <span>•</span> GRATUIT</div>
-        <h1>Shōnen</h1>
-        <p>Un booster offert chaque jour, thème différent,<br class="desktop-break"> Épique garantie</p>
-        <button class="daily-button" id="dailyPack">Ouvrir le pack du jour</button>
-      </div>
-      <div class="hero-pagination"><i class="selected"></i><i></i></div>
-    </section>
-
-    <section class="stats">
-      <article class="stat stat-red"><span class="stat-kanji">箱</span><b id="freeCount">1/10</b><small>gratuits</small><em id="timer">00:05:33</em></article>
-      <article class="stat"><span class="stat-kanji green">務</span><b>2/3</b><small>missions</small></article>
-      <article class="stat"><span class="stat-kanji purple">連</span><b>J2/7</b><small>série</small></article>
-      <article class="stat"><span class="stat-kanji gold">金</span><b id="goldCount">6</b><small>doré</small></article>
-      <article class="stat"><span class="stat-kanji red">神</span><b id="mythicCount">227</b><small>Mythique</small></article>
-    </section>
-
-    <section class="quick-actions">
-      <button class="quick-button" data-tab="jouer"><span>遊</span> Jouer</button>
-      <button class="quick-button" data-tab="renaissance"><span>転</span> Renaissance</button>
-    </section>
-
-    <section class="live-section">
-      <div class="live-label"><i></i> EN DIRECT <span>•</span> LÉGENDAIRES ET MYTHIQUES</div>
-      <h2>Gros tirages</h2>
-      <div class="live-strip" id="liveStrip">
-        <div class="live-card"><span class="live-avatar">龍</span><div><b>Un joueur</b><small>vient d'obtenir une carte Mythique</small></div><strong>✦</strong></div>
-        <div class="live-card"><span class="live-avatar orange">炎</span><div><b>Un joueur</b><small>a trouvé une carte Légendaire</small></div><strong>✦</strong></div>
-      </div>
-    </section>
-
-    <section class="collection-section" id="collection">
-      <div class="section-title"><div><small>TES PERSONNAGES</small><h2>Collection</h2></div><button id="viewCollection">Tout voir →</button></div>
-      <div class="collection-preview" id="collectionPreview"><div class="empty-collection">Ouvre ton premier pack pour remplir ta collection.</div></div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="accueil"><span>家</span><small>Accueil</small></button>
-    <button class="nav-item" data-tab="collection"><span>集</span><small>Collection</small></button>
-    <button class="nav-open" id="openMain"><span>箱</span><small>Ouvrir</small><i>1</i></button>
-    <button class="nav-item" data-tab="marche"><span>市</span><small>Marché</small></button>
-    <button class="nav-item" data-tab="plus"><span>他</span><small>Plus</small></button>
-  </nav>
-
-  <div class="modal hidden" id="revealModal" role="dialog" aria-modal="true">
-    <div class="modal-backdrop"></div><div class="modal-panel">
-      <button class="close" id="closeModal">×</button><small class="eyebrow">BOOSTER ZUBRA</small><h2>TES 5 CARTES</h2>
-      <p id="revealHelp">Révèle tes cartes une par une.</p><div class="reveal-grid" id="revealGrid"></div>
-      <button class="daily-button hidden" id="collectCards">Ajouter à ma collection</button>
+  <div class="pack-zone">
+    <div class="booster" onclick="openPack()">
+      <h2>Pack Légendes</h2>
+      <p>4 Cartes • 100 💰</p>
     </div>
+    <button class="btn-free" onclick="addCoins(200)">+200 Pièces gratuites</button>
   </div>
-  <div class="toast" id="toast"></div>
-  <script src="app.js"></script>
-</body></html>
+
+  <div class="cards-stage" id="cards-stage"></div>
+
+  <div class="collection-section">
+    <div class="collection-header">
+      <h2>Ma Collection (<span id="col-count">0</span>/<span id="total-count">0</span>)</h2>
+      <button onclick="resetSave()" style="background:#ef4444; border:none; color:white; padding:5px 10px; border-radius:6px; cursor:pointer;">Réinitialiser</button>
+    </div>
+    <div class="collection-grid" id="collection-grid"></div>
+  </div>
+
+  <script>
+    // Base de données des cartes (tu peux ajouter les tiennes ici)
+    const allCards = [
+      { id: 1, name: "Goomba", game: "Super Mario", rarity: "Commune", emoji: "🍄", atk: 15, def: 10 },
+      { id: 2, name: "Creeper", game: "Minecraft", rarity: "Commune", emoji: "🟩", atk: 40, def: 15 },
+      { id: 3, name: "Slim", game: "Dragon Quest", rarity: "Commune", emoji: "💧", atk: 12, def: 20 },
+      { id: 4, name: "Soldat", game: "Call of Duty", rarity: "Commune", emoji: "🪖", atk: 35, def: 30 },
+      { id: 5, name: "Pikachu", game: "Pokémon", rarity: "Rare", emoji: "⚡", atk: 65, def: 50 },
+      { id: 6, name: "Sonic", game: "Sonic", rarity: "Rare", emoji: "🦔", atk: 70, def: 45 },
+      { id: 7, name: "Lara Croft", game: "Tomb Raider", rarity: "Rare", emoji: "🏹", atk: 68, def: 60 },
+      { id: 8, name: "Link", game: "Zelda", rarity: "Épique", emoji: "🗡️", atk: 85, def: 80 },
+      { id: 9, name: "Master Chief", game: "Halo", rarity: "Épique", emoji: "🛡️", atk: 88, def: 90 },
+      { id: 10, name: "Kratos", game: "God of War", rarity: "Légendaire", emoji: "🪓", atk: 99, def: 95 },
+      { id: 11, name: "Geralt de Riv", game: "The Witcher", rarity: "Légendaire", emoji: "🐺", atk: 96, def: 92 }
+    ];
+
+    let coins = parseInt(localStorage.getItem('vg_coins')) || 500;
+    let collection = JSON.parse(localStorage.getItem('vg_collection')) || {};
+
+    function saveData() {
+      localStorage.setItem('vg_coins', coins);
+      localStorage.setItem('vg_collection', JSON.stringify(collection));
+      updateUI();
+    }
+
+    function addCoins(amount) {
+      coins += amount;
+      saveData();
+    }
+
+    function getRandomCard() {
+      const rand = Math.random() * 100;
+      let rarity = "Commune";
+      if (rand > 95) rarity = "Légendaire";      // 5% de chance
+      else if (rand > 80) rarity = "Épique";     // 15% de chance
+      else if (rand > 50) rarity = "Rare";       // 30% de chance
+
+      const pool = allCards.filter(c => c.rarity === rarity);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function openPack() {
+      if (coins < 100) {
+        alert("Pas assez de pièces ! Clique sur le bouton vert pour en récupérer.");
+        return;
+      }
+      coins -= 100;
+      const stage = document.getElementById('cards-stage');
+      stage.innerHTML = '';
+
+      for (let i = 0; i < 4; i++) {
+        const card = getRandomCard();
+        collection[card.id] = (collection[card.id] || 0) + 1;
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card';
+        cardEl.onclick = () => cardEl.classList.add('flipped');
+
+        cardEl.innerHTML = `
+          <div class="card-inner">
+            <div class="card-back">?</div>
+            <div class="card-front rarity-${card.rarity}">
+              <span class="badge">${card.rarity}</span>
+              <div class="card-img">${card.emoji}</div>
+              <div>
+                <div class="card-title">${card.name}</div>
+                <div class="card-game">${card.game}</div>
+              </div>
+              <div class="card-stats">
+                <span>⚔️ ${card.atk}</span>
+                <span>🛡️ ${card.def}</span>
+              </div>
+            </div>
+          </div>
+        `;
+        stage.appendChild(cardEl);
+      }
+      saveData();
+    }
+
+    function updateUI() {
+      document.getElementById('coin-count').innerText = coins;
+      document.getElementById('total-count').innerText = allCards.length;
+      document.getElementById('col-count').innerText = Object.keys(collection).length;
+
+      const grid = document.getElementById('collection-grid');
+      grid.innerHTML = '';
+
+      allCards.forEach(card => {
+        const count = collection[card.id] || 0;
+        const div = document.createElement('div');
+        div.className = `mini-card ${count > 0 ? 'owned-' + card.rarity : ''}`;
+        div.style.opacity = count > 0 ? '1' : '0.3';
+        div.innerHTML = `
+          <div style="font-size:2rem">${count > 0 ? card.emoji : '🔒'}</div>
+          <div style="font-weight:bold; font-size:0.9rem; margin-top:5px;">${count > 0 ? card.name : '???'}</div>
+          <div style="font-size:0.75rem; color:#94a3b8;">${card.rarity} ${count > 0 ? '(x' + count + ')' : ''}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function resetSave() {
+      if(confirm("Effacer ta collection et recommencer ?")) {
+        localStorage.clear();
+        coins = 500;
+        collection = {};
+        document.getElementById('cards-stage').innerHTML = '';
+        updateUI();
+      }
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
