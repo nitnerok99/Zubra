@@ -1,452 +1,351 @@
 
+// ==========================================
+// ZUBRA - BOOSTER
+// 428 personnages / 13 univers
+// ==========================================
+
 const CARDS_PER_BOOSTER = 5;
 
-// PROBABILITÉS DES RARETÉS
-const RARITY_CHANCES = {
-    COMMON: 65,
-    UNCOMMON: 20,
-    RARE: 9,
-    EPIC: 4,
-    LEGENDARY: 1.5,
-    MYTHIC: 0.5
+const DROP_RATES = {
+    Common: 65,
+    Uncommon: 20,
+    Rare: 9,
+    Epic: 4,
+    Legendary: 1.5,
+    Mythic: 0.5
 };
 
-// COLLECTION ZUBRA
-// Format : nom|rareté
-
-const univers = {
-    "GTA": [
-        "Franklin|RARE",
-        "Michael|EPIC",
-        "Trevor|LEGENDARY",
-        "Lamar|UNCOMMON",
-        "Lester|RARE",
-        "CJ|MYTHIC",
-        "Niko Bellic|LEGENDARY",
-        "Tommy Vercetti|LEGENDARY",
-        "Claude|EPIC",
-        "Big Smoke|EPIC",
-        "Sweet|RARE",
-        "Ryder|RARE"
-    ],
-
-    "Fortnite": [
-        "Jonesy|COMMON",
-        "Midas|MYTHIC",
-        "Goule rose|LEGENDARY",
-        "Terreur fluo|EPIC",
-        "Calamité|LEGENDARY",
-        "Fishstick|RARE",
-        "Peely|EPIC",
-        "Raven|LEGENDARY",
-        "Drift|EPIC",
-        "Lynx|LEGENDARY",
-        "Skye|EPIC",
-        "Kratos|MYTHIC",
-        "Spider-Man|MYTHIC",
-        "Iron Man|LEGENDARY"
-    ],
-
-    "Call of Duty": [
-        "Ghost|LEGENDARY",
-        "Captain Price|LEGENDARY",
-        "Soap MacTavish|EPIC",
-        "Gaz|RARE",
-        "Roach|RARE",
-        "Alex Mason|LEGENDARY",
-        "Frank Woods|EPIC",
-        "Viktor Reznov|LEGENDARY",
-        "David Mason|EPIC",
-        "Simon Riley|MYTHIC",
-        "John Soap MacTavish|EPIC",
-        "Farah Karim|LEGENDARY",
-        "Vladimir Makarov|MYTHIC"
-    ],
-
-    "Minecraft": [
-        "Steve|COMMON",
-        "Alex|COMMON",
-        "Enderman|RARE",
-        "Creeper|RARE",
-        "Herobrine|MYTHIC",
-        "Zombie|COMMON",
-        "Squelette|UNCOMMON",
-        "Ender Dragon|MYTHIC",
-        "Wither|LEGENDARY",
-        "Warden|LEGENDARY",
-        "Piglin|UNCOMMON",
-        "Villager|COMMON",
-        "Iron Golem|EPIC",
-        "Ghast|RARE"
-    ],
-
-    "Dragon Ball": [
-        "Goku|LEGENDARY",
-        "Vegeta|LEGENDARY",
-        "Gohan|EPIC",
-        "Piccolo|RARE",
-        "Trunks du futur|EPIC",
-        "Freezer|MYTHIC",
-        "Cell|LEGENDARY",
-        "Majin Buu|MYTHIC",
-        "Krilin|COMMON",
-        "Beerus|MYTHIC",
-        "Broly|MYTHIC",
-        "Gogeta|MYTHIC",
-        "Vegito|MYTHIC",
-        "Bulma|UNCOMMON",
-        "Trunks|RARE",
-        "Goten|RARE",
-        "C-18|EPIC",
-        "C-17|EPIC",
-        "Yamcha|UNCOMMON",
-        "Tenshinhan|RARE",
-        "Bardock|LEGENDARY",
-        "Whis|LEGENDARY",
-        "Zamasu|MYTHIC",
-        "Jiren|LEGENDARY"
-    ],
-
-    "Pokémon": [
-        "Pikachu|RARE",
-        "Dracaufeu|LEGENDARY",
-        "Mewtwo|MYTHIC",
-        "Mew|MYTHIC",
-        "Évoli|UNCOMMON",
-        "Lucario|EPIC",
-        "Rayquaza|MYTHIC",
-        "Greninja|LEGENDARY",
-        "Rondoudou|RARE",
-        "Tortank|EPIC",
-        "Florizarre|EPIC",
-        "Ronflex|RARE",
-        "Gengar|EPIC",
-        "Dracolosse|LEGENDARY",
-        "Arceus|MYTHIC",
-        "Lugia|LEGENDARY",
-        "Ho-Oh|LEGENDARY",
-        "Gardevoir|EPIC"
-    ],
-
-    "Brawl Stars": [
-        "Spike|MYTHIC",
-        "Shelly|COMMON",
-        "Colt|RARE",
-        "Nita|UNCOMMON",
-        "Leon|MYTHIC",
-        "Crow|MYTHIC",
-        "Sandy|LEGENDARY",
-        "Dynamike|RARE",
-        "Bull|UNCOMMON",
-        "Jessie|RARE",
-        "Edgar|EPIC",
-        "Mortis|LEGENDARY",
-        "Surge|LEGENDARY",
-        "Colette|EPIC",
-        "Fang|EPIC",
-        "Kit|MYTHIC",
-        "Chester|MYTHIC",
-        "Meg|LEGENDARY"
-    ],
-
-    "GTA 6": [
-        "Lucia|LEGENDARY",
-        "Jason|LEGENDARY",
-        "Cal Hampton|EPIC",
-        "Boobie Ike|RARE",
-        "Dre'Quan Priest|RARE",
-        "Real Dimez|EPIC",
-        "Raul Bautista|LEGENDARY",
-        "Brian Heder|EPIC"
-    ],
-
-    "Dead Island 2": [
-        "Dani|RARE",
-        "Jacob|EPIC",
-        "Amy|RARE",
-        "Ryan|EPIC",
-        "Carla|RARE",
-        "Bruno|EPIC",
-        "Sam B|LEGENDARY",
-        "Lola Konradt|RARE",
-        "Emma Jaunt|EPIC",
-        "Patton|RARE"
-    ],
-
-    "Persona 5": [
-        "Joker|MYTHIC",
-        "Morgana|RARE",
-        "Ryuji|RARE",
-        "Ann|EPIC",
-        "Yusuke|RARE",
-        "Makoto|LEGENDARY",
-        "Futaba|EPIC",
-        "Haru|EPIC",
-        "Goro Akechi|LEGENDARY",
-        "Kasumi Yoshizawa|MYTHIC",
-        "Sojiro Sakura|RARE",
-        "Igor|LEGENDARY",
-        "Sae Niijima|EPIC",
-        "Caroline|RARE",
-        "Justine|RARE"
-    ],
-
-    "Spider-Man": [
-        "Peter Parker|LEGENDARY",
-        "Miles Morales|LEGENDARY",
-        "Spider-Gwen|MYTHIC",
-        "Mary Jane|RARE",
-        "Harry Osborn|EPIC",
-        "Tante May|COMMON",
-        "Bouffon Vert|MYTHIC",
-        "Docteur Octopus|LEGENDARY",
-        "Venom|MYTHIC",
-        "Black Cat|EPIC",
-        "J. Jonah Jameson|COMMON",
-        "Kraven|LEGENDARY",
-        "Electro|EPIC",
-        "Rhino|EPIC",
-        "Vautour|RARE",
-        "Sandman|LEGENDARY",
-        "Prowler|LEGENDARY",
-        "Kingpin|MYTHIC"
-    ],
-
-    "Uncharted": [
-        "Nathan Drake|LEGENDARY",
-        "Victor Sullivan|RARE",
-        "Chloe Frazer|EPIC",
-        "Sam Drake|LEGENDARY",
-        "Elena Fisher|EPIC",
-        "Nadine Ross|EPIC",
-        "Rafe Adler|LEGENDARY",
-        "Harry Flynn|RARE",
-        "Charlie Cutter|RARE",
-        "Katherine Marlowe|MYTHIC"
-    ],
-
-    "Mario Odyssey": [
-        "Mario|LEGENDARY",
-        "Cappy|RARE",
-        "Peach|EPIC",
-        "Tiara|RARE",
-        "Bowser|MYTHIC",
-        "Pauline|LEGENDARY",
-        "Luigi|EPIC",
-        "Toad|COMMON",
-        "Yoshi|MYTHIC",
-        "Donkey Kong|LEGENDARY",
-        "Wario|EPIC",
-        "Waluigi|EPIC",
-        "Daisy|RARE",
-        "Goomba|COMMON",
-        "Koopa|UNCOMMON",
-        "Bowser Jr.|LEGENDARY"
-    ]
+// Format : Rareté:Personnage
+const characterLists = {
+    "GTA": `
+Rare:Franklin;Epic:Michael;Legendary:Trevor;Uncommon:Lamar;Rare:Lester;Mythic:CJ;Legendary:Niko Bellic;Legendary:Tommy Vercetti;Epic:Claude;Epic:Big Smoke;Rare:Sweet;Rare:Ryder;Epic:Catalina;Rare:Ken Rosenberg;Epic:Lance Vance;Legendary:Ricardo Diaz;Legendary:Sonny Forelli;Epic:Woozie;Rare:The Truth;Rare:Cesar Vialpando;Uncommon:Kendl Johnson;Uncommon:Denise Robinson;Rare:Roman Bellic;Epic:Little Jacob;Rare:Brucie Kibbutz;Legendary:Dimitri Rascalov;Epic:Mikhail Faustin;Legendary:Johnny Klebitz;Legendary:Luis Lopez;Epic:Tony Prince;Rare:Yusuf Amir;Uncommon:Jimmy De Santa;Rare:Amanda De Santa;Uncommon:Tracy De Santa;Rare:Dave Norton;Epic:Steve Haines;Legendary:Devin Weston;Rare:Chop;Uncommon:Wade Hebert;Rare:Ron Jakowski
+`,
+    "Fortnite": `
+Common:Jonesy;Mythic:Midas;Legendary:Goule rose;Epic:Terreur fluo;Legendary:Calamité;Rare:Fishstick;Epic:Peely;Legendary:Raven;Epic:Drift;Legendary:Lynx;Epic:Skye;Mythic:Kratos;Mythic:Spider-Man;Legendary:Iron Man;Mythic:The Foundation;Legendary:The Visitor;Epic:Meowscles;Rare:Kit;Epic:Jules;Rare:Ocean;Rare:Fade;Epic:Menace;Legendary:Agent Peely;Mythic:Omega;Legendary:Carbide;Mythic:Black Knight;Legendary:The Reaper;Legendary:Dire;Mythic:Ragnarok;Epic:Dusk;Legendary:Hybrid;Mythic:Ice King;Legendary:Luxe;Epic:Rox;Rare:Sentinel;Epic:TNTina;Epic:Brutus;Legendary:Chaos Agent;Rare:Mancake;Mythic:The Cube Queen
+`,
+    "Call of Duty": `
+Legendary:Ghost;Legendary:Captain Price;Epic:Soap MacTavish;Rare:Gaz;Rare:Roach;Legendary:Alex Mason;Epic:Frank Woods;Legendary:Viktor Reznov;Epic:David Mason;Mythic:Simon Riley;Legendary:Farah Karim;Mythic:Vladimir Makarov;Epic:John Soap MacTavish;Mythic:Raul Menendez;Rare:Joseph Allen;Epic:Yuri;Epic:Nikolai;Legendary:Samantha Maxis;Mythic:Edward Richtofen;Epic:Tank Dempsey;Epic:Takeo Masaki;Epic:Nikolai Belinski;Legendary:Alex Keller;Epic:Kyle Garrick;Legendary:Alejandro Vargas;Legendary:Valeria Garza;Epic:Phillip Graves;Legendary:Johnathan Irons;Rare:Kevin Sparks;Rare:Daniel Richtofen;Epic:Logan Walker;Rare:Hesh Walker;Epic:Jack Mitchell;Legendary:Arthur Kingsley;Legendary:Polina Petrova
+`,
+    "Minecraft": `
+Common:Steve;Common:Alex;Rare:Enderman;Rare:Creeper;Mythic:Herobrine;Common:Zombie;Uncommon:Squelette;Mythic:Ender Dragon;Legendary:Wither;Legendary:Warden;Uncommon:Piglin;Common:Villager;Epic:Iron Golem;Rare:Ghast;Rare:Blaze;Uncommon:Witch;Uncommon:Drowned;Common:Husk;Rare:Stray;Epic:Phantom;Legendary:Elder Guardian;Uncommon:Endermite;Epic:Shulker;Rare:Snow Golem;Epic:Allay
+`,
+    "Dragon Ball": `
+Legendary:Goku;Legendary:Vegeta;Epic:Gohan;Rare:Piccolo;Epic:Trunks du futur;Mythic:Freezer;Legendary:Cell;Mythic:Majin Buu;Common:Krilin;Mythic:Beerus;Mythic:Broly;Mythic:Gogeta;Mythic:Vegito;Uncommon:Bulma;Rare:Trunks;Rare:Goten;Epic:C-18;Epic:C-17;Uncommon:Yamcha;Rare:Tenshinhan;Legendary:Bardock;Legendary:Whis;Mythic:Zamasu;Legendary:Jiren;Uncommon:Chichi;Rare:Videl;Rare:Pan;Epic:Gotenks;Epic:Raditz;Rare:Nappa;Rare:Dodoria;Epic:Zarbon;Legendary:Cooler;Mythic:Janemba;Legendary:Hit;Legendary:Kefla;Epic:Caulifla;Epic:Kale;Legendary:Toppo;Legendary:Granolah
+`,
+    "Pokémon": `
+Rare:Pikachu;Legendary:Dracaufeu;Mythic:Mewtwo;Mythic:Mew;Uncommon:Évoli;Epic:Lucario;Mythic:Rayquaza;Legendary:Greninja;Rare:Rondoudou;Epic:Tortank;Epic:Florizarre;Rare:Ronflex;Epic:Gengar;Legendary:Dracolosse;Mythic:Arceus;Legendary:Lugia;Legendary:Ho-Oh;Epic:Gardevoir;Common:Carapuce;Common:Salamèche;Common:Bulbizarre;Uncommon:Miaouss;Common:Psykokwak;Legendary:Électhor;Legendary:Artikodin;Legendary:Sulfura;Legendary:Raikou;Legendary:Entei;Legendary:Suicune;Mythic:Celebi;Mythic:Jirachi;Mythic:Deoxys;Mythic:Darkrai;Legendary:Cresselia;Mythic:Dialga;Mythic:Palkia;Mythic:Giratina;Legendary:Zekrom;Legendary:Reshiram;Mythic:Kyurem;Legendary:Xerneas;Legendary:Yveltal;Mythic:Zygarde;Legendary:Solgaleo;Legendary:Lunala;Legendary:Zacian;Legendary:Zamazenta;Mythic:Koraidon;Mythic:Miraidon;Epic:Métalosse
+`,
+    "Brawl Stars": `
+Mythic:Spike;Common:Shelly;Rare:Colt;Uncommon:Nita;Mythic:Leon;Mythic:Crow;Legendary:Sandy;Rare:Dynamike;Uncommon:Bull;Rare:Jessie;Epic:Edgar;Legendary:Mortis;Legendary:Surge;Epic:Colette;Epic:Fang;Mythic:Kit;Mythic:Chester;Legendary:Meg;Rare:Brock;Uncommon:Poco;Rare:Barley;Uncommon:El Primo;Rare:Rosa;Epic:Rico;Epic:Darryl;Epic:Penny;Rare:Carl;Rare:Jacky;Epic:Bea;Mythic:Max;Mythic:Mr. P;Legendary:Amber;Epic:Belle;Mythic:Buzz;Epic:Griff
+`,
+    "GTA 6": `
+Legendary:Lucia;Legendary:Jason;Epic:Cal Hampton;Rare:Boobie Ike;Rare:Dre'Quan Priest;Epic:Real Dimez;Legendary:Raul Bautista;Epic:Brian Heder;Rare:Bae-Luxe;Rare:Roxy;Uncommon:Danny;Uncommon:Vikki;Rare:Dre;Rare:Phil;Epic:Bobby;Rare:Marcus;Epic:Leonida Man;Rare:Javi;Uncommon:Lucia's Mother;Uncommon:Jason's Friend
+`,
+    "Dead Island 2": `
+Rare:Dani;Epic:Jacob;Rare:Amy;Epic:Ryan;Rare:Carla;Epic:Bruno;Legendary:Sam B;Rare:Lola Konradt;Epic:Emma Jaunt;Rare:Patton;Uncommon:Ronnie;Rare:Curtis Sinclair;Rare:Tisha;Epic:Dez;Uncommon:Andrea
+`,
+    "Persona 5": `
+Mythic:Joker;Rare:Morgana;Rare:Ryuji;Epic:Ann;Rare:Yusuke;Legendary:Makoto;Epic:Futaba;Epic:Haru;Legendary:Goro Akechi;Mythic:Kasumi Yoshizawa;Rare:Sojiro Sakura;Legendary:Igor;Epic:Sae Niijima;Rare:Caroline;Rare:Justine;Mythic:Lavenza;Epic:Zenkichi Hasegawa;Epic:Sophia;Legendary:Takuto Maruki;Uncommon:Shiho Suzui;Rare:Hifumi Togo;Rare:Tae Takemi;Rare:Sadayo Kawakami;Uncommon:Ichiko Ohya;Rare:Chihaya Mifune;Rare:Munehisa Iwai;Epic:Toranosuke Yoshida;Legendary:Kunikazu Okumura;Legendary:Masayoshi Shido;Epic:Wakaba Isshiki
+`,
+    "Spider-Man": `
+Legendary:Peter Parker;Legendary:Miles Morales;Mythic:Spider-Gwen;Rare:Mary Jane;Epic:Harry Osborn;Common:Tante May;Mythic:Bouffon Vert;Legendary:Docteur Octopus;Mythic:Venom;Epic:Black Cat;Common:J. Jonah Jameson;Legendary:Kraven;Epic:Electro;Epic:Rhino;Rare:Vautour;Legendary:Sandman;Legendary:Prowler;Mythic:Kingpin;Legendary:Scarlet Spider;Mythic:Spider-Man 2099;Epic:Spider-Man Noir;Rare:Spider-Ham;Epic:Spider-Man India;Epic:Spider-Punk;Legendary:Silk;Mythic:Madame Web;Legendary:Morbius;Mythic:Carnage;Epic:Lizard;Legendary:Mysterio;Rare:Shocker;Epic:Scorpion;Rare:Tombstone;Legendary:Mister Negative;Rare:Hammerhead;Epic:Chameleon;Mythic:Spot;Epic:Wraith;Legendary:Silver Sable;Mythic:Agent Venom
+`,
+    "Uncharted": `
+Legendary:Nathan Drake;Rare:Victor Sullivan;Epic:Chloe Frazer;Legendary:Sam Drake;Epic:Elena Fisher;Epic:Nadine Ross;Legendary:Rafe Adler;Rare:Harry Flynn;Rare:Charlie Cutter;Mythic:Katherine Marlowe;Epic:Talbot;Legendary:Zoran Lazarević;Rare:Eddy Raja;Epic:Gabriel Roman;Rare:Tenzin;Uncommon:Jeff;Rare:Vargas;Legendary:Asav;Epic:Orca;Uncommon:Sam's Friend
+`,
+    "Mario Odyssey": `
+Legendary:Mario;Rare:Cappy;Epic:Peach;Rare:Tiara;Mythic:Bowser;Legendary:Pauline;Epic:Luigi;Common:Toad;Mythic:Yoshi;Legendary:Donkey Kong;Epic:Wario;Epic:Waluigi;Rare:Daisy;Common:Goomba;Uncommon:Koopa;Legendary:Bowser Jr.;Rare:Toadette;Mythic:Rosalina;Mythic:Harmonie;Epic:Diddy Kong;Epic:Dixie Kong;Rare:Cranky Kong;Epic:Funky Kong;Rare:Birdo;Legendary:Kamek;Rare:Kamek Junior;Uncommon:Lakitu;Rare:Boo;Epic:Chain Chomp;Rare:Piranha Plant;Legendary:King Bob-omb;Legendary:King Boo;Epic:Petey Piranha;Rare:Wiggler;Uncommon:Shy Guy;Rare:Dry Bones;Uncommon:Monty Mole;Epic:Hammer Bro
+`
 };
 
-// CRÉATION AUTOMATIQUE DES CARTES
+// Création automatique de la liste complète
+const characters = [];
 
-function createSlug(name) {
-    return name
+for (const [game, list] of Object.entries(characterLists)) {
+    const entries = list
+        .trim()
+        .split(";")
+        .map(entry => entry.trim())
+        .filter(Boolean);
+
+    for (const entry of entries) {
+        const separator = entry.indexOf(":");
+        const rarity = entry.slice(0, separator).trim();
+        const name = entry.slice(separator + 1).trim();
+
+        characters.push({
+            name,
+            game,
+            rarity,
+            image: `images/${slugify(name)}.jpg`
+        });
+    }
+}
+
+// Vérification du nombre de personnages
+console.log("Personnages chargés :", characters.length);
+
+// ==========================================
+// OUTILS
+// ==========================================
+
+function slugify(text) {
+    return text
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+        .replace(/[^a-z0-9]+/g, "")
+        .trim();
 }
 
-const characters = Object.entries(univers).flatMap(
-    ([game, entries]) =>
-        entries.map(entry => {
-            const [name, rarity] = entry.split("|");
+function randomItem(array) {
+    return array[Math.floor(Math.random() * array.length)];
+}
 
-            return {
-                name,
-                game,
-                rarity,
-                image: `images/${createSlug(name)}.jpg`
-            };
-        })
-);
-
-console.log("Collection ZUBRA :", characters.length, "personnages");
-
-// TIRAGE PONDÉRÉ PAR RARETÉ
+// ==========================================
+// TIRAGE SELON LES PROBABILITÉS
+// ==========================================
 
 function pickCharacter() {
-    const rarityGroups = Object.entries(RARITY_CHANCES);
+    const availableRarities = Object.entries(DROP_RATES)
+        .filter(([rarity]) =>
+            characters.some(character => character.rarity === rarity)
+        );
 
-    const random = Math.random() * 100;
-    let total = 0;
-    let selectedRarity = "COMMON";
+    const totalWeight = availableRarities.reduce(
+        (total, [, weight]) => total + weight,
+        0
+    );
 
-    for (const [rarity, chance] of rarityGroups) {
-        total += chance;
+    let random = Math.random() * totalWeight;
+    let selectedRarity = null;
 
-        if (random < total) {
+    for (const [rarity, weight] of availableRarities) {
+        random -= weight;
+
+        if (random <= 0) {
             selectedRarity = rarity;
             break;
         }
     }
 
-    const available = characters.filter(
+    const matchingCharacters = characters.filter(
         character => character.rarity === selectedRarity
     );
 
-    return available[
-        Math.floor(Math.random() * available.length)
-    ];
+    return randomItem(matchingCharacters);
 }
 
-let obtainedCards = [];
-let currentIndex = 0;
-let opened = false;
+// ==========================================
+// BOOSTERS
+// ==========================================
 
-const booster = document.getElementById("booster");
-const openButton = document.getElementById("open-booster");
+let currentBooster = [];
+let currentCardIndex = 0;
+
+let collection = JSON.parse(
+    localStorage.getItem("zubraCollection") || "{}"
+);
+
+const boosterButton = document.getElementById("open-booster");
+const boosterSection = document.getElementById("booster-section");
 const revealContainer = document.getElementById("reveal-container");
-const card = document.getElementById("card");
+const finishedSection = document.getElementById("finished");
 const nextButton = document.getElementById("next-card");
-const finished = document.getElementById("finished");
+const restartButton = document.getElementById("restart");
 
-// TIRAGE DE 5 CARTES
-
-function pickCards() {
-    obtainedCards = [];
+function openBooster() {
+    currentBooster = [];
 
     for (let i = 0; i < CARDS_PER_BOOSTER; i++) {
-        obtainedCards.push(pickCharacter());
+        currentBooster.push(pickCharacter());
     }
 
-    currentIndex = 0;
+    currentCardIndex = 0;
+
+    boosterSection.style.display = "none";
+    finishedSection.style.display = "none";
+    revealContainer.style.display = "block";
+
+    showCard();
 }
 
-// AFFICHAGE D'UNE CARTE
+// ==========================================
+// AFFICHAGE DES CARTES
+// ==========================================
 
 function showCard() {
-    const character = obtainedCards[currentIndex];
-
-    card.classList.remove("flipped", "appear");
+    const character = currentBooster[currentCardIndex];
 
     const image = document.getElementById("character-image");
+    const name = document.getElementById("character-name");
+    const rarity = document.getElementById("character-rarity");
+    const counter = document.getElementById("card-counter");
 
     image.src = character.image;
-    image.alt = character.name;
 
-    image.onerror = () => {
-        image.onerror = null;
-        image.src = "images/default.jpg";
+    image.onerror = function () {
+        this.onerror = null;
+        this.src = "images/default.jpg";
     };
 
-    document.getElementById("character-name").textContent =
-        character.name;
+    name.textContent = character.name;
+    rarity.textContent = character.rarity;
+    counter.textContent =
+        `Carte ${currentCardIndex + 1} / ${CARDS_PER_BOOSTER}`;
 
-    document.getElementById("character-rarity").textContent =
-        character.rarity + " • " + character.game;
+    rarity.className = "";
+    rarity.classList.add(
+        "rarity-" + character.rarity.toLowerCase()
+    );
 
-    document.getElementById("card-counter").textContent =
-        `CARTE ${currentIndex + 1} / ${CARDS_PER_BOOSTER}`;
+    const card = document.getElementById("card");
 
-    nextButton.textContent = "RÉVÉLER LA CARTE";
-
-    void card.offsetWidth;
-    card.classList.add("appear");
-}
-
-// OUVERTURE DU BOOSTER
-
-openButton.addEventListener("click", () => {
-    if (opened) return;
-
-    opened = true;
-    openButton.disabled = true;
-
-    pickCards();
-
-    booster.classList.add("opening");
-
-    setTimeout(() => {
-        document.getElementById("booster-section")
-            .classList.add("hidden");
-
-        revealContainer.classList.remove("hidden");
-
-        showCard();
-    }, 1000);
-});
-
-// RÉVÉLATION DES CARTES
-
-nextButton.addEventListener("click", () => {
-    if (!card.classList.contains("flipped")) {
-        card.classList.add("flipped");
-
-        nextButton.textContent =
-            currentIndex === CARDS_PER_BOOSTER - 1
-                ? "TERMINER"
-                : "CARTE SUIVANTE";
-
-        return;
+    if (card) {
+        card.className = "card rarity-" +
+            character.rarity.toLowerCase();
     }
 
-    currentIndex++;
+    const collectionKey = `${character.game}::${character.name}`;
 
-    if (currentIndex >= CARDS_PER_BOOSTER) {
+    collection[collectionKey] =
+        (collection[collectionKey] || 0) + 1;
+
+    localStorage.setItem(
+        "zubraCollection",
+        JSON.stringify(collection)
+    );
+
+    displayCollection();
+
+    nextButton.textContent =
+        currentCardIndex === CARDS_PER_BOOSTER - 1
+            ? "Terminer"
+            : "Carte suivante";
+}
+
+// ==========================================
+// CARTE SUIVANTE
+// ==========================================
+
+function nextCard() {
+    currentCardIndex++;
+
+    if (currentCardIndex >= CARDS_PER_BOOSTER) {
         finishBooster();
         return;
     }
 
     showCard();
-});
+}
 
+// ==========================================
 // FIN DU BOOSTER
+// ==========================================
 
 function finishBooster() {
-    revealContainer.classList.add("hidden");
-    finished.classList.remove("hidden");
+    revealContainer.style.display = "none";
+    finishedSection.style.display = "block";
+    boosterSection.style.display = "block";
+}
 
-    const collection = document.getElementById("collection");
+// ==========================================
+// COLLECTION
+// ==========================================
 
-    collection.innerHTML = "";
+function displayCollection() {
+    const collectionElement =
+        document.getElementById("collection");
 
-    obtainedCards.forEach(character => {
+    if (!collectionElement) return;
+
+    collectionElement.innerHTML = "";
+
+    const entries = Object.entries(collection);
+
+    if (entries.length === 0) {
+        collectionElement.textContent =
+            "Ta collection est vide.";
+        return;
+    }
+
+    entries.forEach(([key, quantity]) => {
+        const [game, name] = key.split("::");
+
+        const character = characters.find(
+            item => item.game === game && item.name === name
+        );
+
+        if (!character) return;
+
         const item = document.createElement("div");
-        item.className = "mini-card";
+        item.className = "collection-item";
 
-        const img = document.createElement("img");
-        img.src = character.image;
-        img.alt = character.name;
+        const image = document.createElement("img");
+        image.src = character.image;
+        image.alt = character.name;
 
-        img.onerror = () => {
-            img.onerror = null;
-            img.src = "images/default.jpg";
+        image.onerror = function () {
+            this.onerror = null;
+            this.src = "images/default.jpg";
         };
 
-        const name = document.createElement("p");
-        name.textContent = character.name;
+        const details = document.createElement("div");
 
-        const rarity = document.createElement("small");
-        rarity.textContent = character.rarity;
+        const characterName = document.createElement("strong");
+        characterName.textContent = character.name;
 
-        item.append(img, name, rarity);
-        collection.appendChild(item);
+        const gameName = document.createElement("p");
+        gameName.textContent = character.game;
+
+        const rarityName = document.createElement("p");
+        rarityName.textContent = character.rarity;
+
+        const quantityName = document.createElement("p");
+        quantityName.textContent = `Possédé : ${quantity}`;
+
+        details.append(
+            characterName,
+            gameName,
+            rarityName,
+            quantityName
+        );
+
+        item.append(image, details);
+        collectionElement.appendChild(item);
     });
 }
 
-// RECOMMENCER
+// ==========================================
+// PROBABILITÉS INDIVIDUELLES
+// ==========================================
 
-document.getElementById("restart").addEventListener("click", () => {
-    opened = false;
-    currentIndex = 0;
-    obtainedCards = [];
+function getCharacterProbability(character) {
+    const rarityCount = characters.filter(
+        item => item.rarity === character.rarity
+    ).length;
 
-    finished.classList.add("hidden");
+    return DROP_RATES[character.rarity] / rarityCount;
+}
 
-    document.getElementById("booster-section")
-        .classList.remove("hidden");
+// Exemple :
+// console.log(getCharacterProbability(characters[0]));
 
-    booster.classList.remove("opening");
+// ==========================================
+// ÉVÉNEMENTS
+// ==========================================
 
-    openButton.disabled = false;
-});
+if (boosterButton) {
+    boosterButton.addEventListener("click", openBooster);
+}
+
+if (nextButton) {
+    nextButton.addEventListener("click", nextCard);
+}
+
+if (restartButton) {
+    restartButton.addEventListener("click", openBooster);
+}
+
+// Affichage de la collection au démarrage
+displayCollection();
