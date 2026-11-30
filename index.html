@@ -1,328 +1,37 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gaming Packs - Édition Or & Noir</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { 
-      background: radial-gradient(circle at top, #171717 0%, #050505 100%); 
-      color: #f5f5f5; 
-      min-height: 100vh; 
-      display: flex; 
-      flex-direction: column; 
-      align-items: center; 
-      padding: 20px; 
-    }
-    
-    /* En-tête Noir & Or */
-    header { 
-      width: 100%; max-width: 1000px; 
-      display: flex; justify-content: space-between; align-items: center; 
-      padding: 15px 25px; 
-      background: #111111; 
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      border-radius: 12px; 
-      margin-bottom: 35px; 
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8), 0 0 15px rgba(212, 175, 55, 0.1); 
-    }
-    h1 { 
-      font-size: 1.5rem; 
-      background: linear-gradient(to right, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-    .coins { 
-      font-size: 1.1rem; 
-      font-weight: bold; 
-      color: #ffd700; 
-      background: #080808; 
-      border: 1px solid #d4af37;
-      padding: 8px 18px; 
-      border-radius: 20px; 
-      box-shadow: inset 0 0 8px rgba(212, 175, 55, 0.2);
-    }
 
-    /* Zone du Booster */
-    .pack-zone { display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; }
-    .booster {
-      width: 210px; height: 290px;
-      background: linear-gradient(145deg, #1a1a1a 0%, #0a0a0a 50%, #261f0d 100%);
-      border-radius: 15px; 
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      cursor: pointer; 
-      transition: transform 0.25s, box-shadow 0.25s;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(212, 175, 55, 0.3); 
-      border: 2px solid #d4af37;
-      user-select: none; text-align: center; padding: 15px;
-      position: relative;
-      overflow: hidden;
-    }
-    /* Reflet doré sur le booster */
-    .booster::before {
-      content: "";
-      position: absolute;
-      top: -50%; left: -50%; width: 200%; height: 200%;
-      background: linear-gradient(45deg, transparent 40%, rgba(255, 215, 0, 0.15) 50%, transparent 60%);
-      transform: rotate(25deg);
-      pointer-events: none;
-    }
-    .booster:hover { 
-      transform: scale(1.05) translateY(-5px); 
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), 0 0 35px rgba(255, 215, 0, 0.6); 
-    }
-    .booster:active { transform: scale(0.96); }
-    .booster h2 { 
-      font-size: 1.4rem; 
-      text-transform: uppercase; 
-      letter-spacing: 2px; 
-      margin-bottom: 12px; 
-      color: #ffd700;
-      text-shadow: 0 2px 10px rgba(212, 175, 55, 0.5); 
-    }
-    .booster p { 
-      font-size: 0.9rem; 
-      color: #e5e5e5;
-      background: rgba(212, 175, 55, 0.15); 
-      border: 1px solid rgba(212, 175, 55, 0.4);
-      padding: 6px 14px; 
-      border-radius: 20px; 
-    }
+<section class="booster-section">
+    <h1>NIGHT PACKS</h1>
+    <p>Découvre tes personnages !</p>
 
-    .btn-free { 
-      margin-top: 18px; 
-      background: transparent; 
-      color: #d4af37; 
-      border: 1px solid #d4af37; 
-      padding: 8px 18px; 
-      border-radius: 8px; 
-      cursor: pointer; 
-      font-weight: bold;
-      transition: all 0.2s;
-    }
-    .btn-free:hover { 
-      background: #d4af37; 
-      color: #050505; 
-      box-shadow: 0 0 15px rgba(212, 175, 55, 0.5);
-    }
-
-    /* Zone d'ouverture des cartes */
-    .cards-stage { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 45px; min-height: 260px; }
-    
-    .card { width: 185px; height: 260px; perspective: 1000px; cursor: pointer; }
-    .card-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s; transform-style: preserve-3d; }
-    .card.flipped .card-inner { transform: rotateY(180deg); }
-    
-    .card-front, .card-back {
-      width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 12px;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 14px; 
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.8);
-    }
-    .card-back {
-      background: repeating-linear-gradient(45deg, #0d0d0d, #0d0d0d 10px, #171717 10px, #171717 20px);
-      border: 2px solid #8a6d1b; 
-      justify-content: center; align-items: center; 
-      font-size: 2.2rem; font-weight: bold; color: #d4af37;
-    }
-    .card-front {
-      background: linear-gradient(180deg, #181818 0%, #0a0a0a 100%); 
-      transform: rotateY(180deg); 
-      border: 2px solid #525252; 
-      text-align: center;
-    }
-
-    /* Raretés adaptées au thème Noir & Or */
-    .rarity-Commune { border-color: #525252; }
-    .rarity-Rare { border-color: #a3a3a3; box-shadow: 0 0 15px rgba(255, 255, 255, 0.15); }
-    .rarity-Épique { border-color: #d4af37; box-shadow: 0 0 20px rgba(212, 175, 55, 0.35); }
-    .rarity-Légendaire {
-      border: 2px solid #ffd700;
-      background: linear-gradient(135deg, #1a1400 0%, #0a0a0a 50%, #332700 100%);
-      box-shadow: 0 0 25px rgba(255, 215, 0, 0.7);
-      animation: goldPulse 2s infinite;
-    }
-
-    @keyframes goldPulse { 
-      0% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); } 
-      50% { box-shadow: 0 0 35px rgba(255, 215, 0, 0.9); } 
-      100% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); } 
-    }
-
-    .card-img { font-size: 4rem; margin: 12px 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.8)); }
-    .card-title { font-weight: bold; font-size: 1.05rem; color: #ffffff; }
-    .card-game { font-size: 0.75rem; color: #a3a3a3; margin-top: 2px; }
-    .card-stats { 
-      display: flex; justify-content: space-around; 
-      background: rgba(255, 255, 255, 0.05); 
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 6px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; color: #e5e5e5;
-    }
-    .badge { font-size: 0.7rem; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; font-weight: bold; letter-spacing: 0.5px; }
-    .rarity-Commune .badge { background: #262626; color: #a3a3a3; }
-    .rarity-Rare .badge { background: #404040; color: #ffffff; border: 1px solid #737373; }
-    .rarity-Épique .badge { background: #292005; color: #d4af37; border: 1px solid #d4af37; }
-    .rarity-Légendaire .badge { background: linear-gradient(to right, #bf953f, #fcf6ba, #aa771c); color: #000000; }
-
-    /* Collection */
-    .collection-section { 
-      width: 100%; max-width: 1000px; 
-      background: #111111; 
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      padding: 25px; border-radius: 12px; 
-    }
-    .collection-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .collection-header h2 { color: #d4af37; font-size: 1.2rem; }
-    .btn-reset { background: #1f1f1f; border: 1px solid #404040; color: #a3a3a3; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
-    .btn-reset:hover { border-color: #ef4444; color: #ef4444; }
-    
-    .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
-    .mini-card { background: #080808; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #262626; transition: transform 0.2s; }
-    .mini-card:hover { transform: translateY(-3px); }
-    .mini-card.owned-Rare { border-color: #737373; }
-    .mini-card.owned-Épique { border-color: #d4af37; }
-    .mini-card.owned-Légendaire { border-color: #ffd700; box-shadow: inset 0 0 12px rgba(255, 215, 0, 0.2); }
-  </style>
-</head>
-<body>
-
-  <header>
-    <h1>👑 GAMING PACKS</h1>
-    <div class="coins">🪙 <span id="coin-count">500</span> Or</div>
-  </header>
-
-  <div class="pack-zone">
-    <div class="booster" onclick="openPack()">
-      <h2>Pack Royal</h2>
-      <p>4 Cartes • 100 🪙</p>
+    <div id="booster-container">
+        <div id="booster" class="booster">
+            <span>GOLD PACK</span>
+            <strong>✦</strong>
+        </div>
     </div>
-    <button class="btn-free" onclick="addCoins(200)">+200 Pièces d'or</button>
-  </div>
 
-  <div class="cards-stage" id="cards-stage"></div>
+    <button id="open-booster">OUVRIR LE BOOSTER</button>
 
-  <div class="collection-section">
-    <div class="collection-header">
-      <h2>Ma Collection (<span id="col-count">0</span>/<span id="total-count">0</span>)</h2>
-      <button class="btn-reset" onclick="resetSave()">Réinitialiser</button>
-    </div>
-    <div class="collection-grid" id="collection-grid"></div>
-  </div>
-
-  <script>
-    const allCards = [
-      { id: 1, name: "Goomba", game: "Super Mario", rarity: "Commune", emoji: "🍄", atk: 15, def: 10 },
-      { id: 2, name: "Creeper", game: "Minecraft", rarity: "Commune", emoji: "🟩", atk: 40, def: 15 },
-      { id: 3, name: "Slim", game: "Dragon Quest", rarity: "Commune", emoji: "💧", atk: 12, def: 20 },
-      { id: 4, name: "Soldat", game: "Call of Duty", rarity: "Commune", emoji: "🪖", atk: 35, def: 30 },
-      { id: 5, name: "Pikachu", game: "Pokémon", rarity: "Rare", emoji: "⚡", atk: 65, def: 50 },
-      { id: 6, name: "Sonic", game: "Sonic", rarity: "Rare", emoji: "🦔", atk: 70, def: 45 },
-      { id: 7, name: "Lara Croft", game: "Tomb Raider", rarity: "Rare", emoji: "🏹", atk: 68, def: 60 },
-      { id: 8, name: "Link", game: "Zelda", rarity: "Épique", emoji: "🗡️", atk: 85, def: 80 },
-      { id: 9, name: "Master Chief", game: "Halo", rarity: "Épique", emoji: "🛡️", atk: 88, def: 90 },
-      { id: 10, name: "Kratos", game: "God of War", rarity: "Légendaire", emoji: "🪓", atk: 99, def: 95 },
-      { id: 11, name: "Geralt de Riv", game: "The Witcher", rarity: "Légendaire", emoji: "🐺", atk: 96, def: 92 }
-    ];
-
-    let coins = parseInt(localStorage.getItem('vg_coins')) || 500;
-    let collection = JSON.parse(localStorage.getItem('vg_collection')) || {};
-
-    function saveData() {
-      localStorage.setItem('vg_coins', coins);
-      localStorage.setItem('vg_collection', JSON.stringify(collection));
-      updateUI();
-    }
-
-    function addCoins(amount) {
-      coins += amount;
-      saveData();
-    }
-
-    function getRandomCard() {
-      const rand = Math.random() * 100;
-      let rarity = "Commune";
-      if (rand > 95) rarity = "Légendaire";
-      else if (rand > 80) rarity = "Épique";
-      else if (rand > 50) rarity = "Rare";
-
-      const pool = allCards.filter(c => c.rarity === rarity);
-      return pool[Math.floor(Math.random() * pool.length)];
-    }
-
-    function openPack() {
-      if (coins < 100) {
-        alert("Pas assez d'or ! Clique sur le bouton doré pour en récupérer.");
-        return;
-      }
-      coins -= 100;
-      const stage = document.getElementById('cards-stage');
-      stage.innerHTML = '';
-
-      for (let i = 0; i < 4; i++) {
-        const card = getRandomCard();
-        collection[card.id] = (collection[card.id] || 0) + 1;
-
-        const cardEl = document.createElement('div');
-        cardEl.className = 'card';
-        cardEl.onclick = () => cardEl.classList.add('flipped');
-
-        cardEl.innerHTML = `
-          <div class="card-inner">
-            <div class="card-back">👑</div>
-            <div class="card-front rarity-${card.rarity}">
-              <span class="badge">${card.rarity}</span>
-              <div class="card-img">${card.emoji}</div>
-              <div>
-                <div class="card-title">${card.name}</div>
-                <div class="card-game">${card.game}</div>
-              </div>
-              <div class="card-stats">
-                <span>⚔️ ${card.atk}</span>
-                <span>🛡️ ${card.def}</span>
-              </div>
+    <div id="reveal-container" class="hidden">
+        <div id="card" class="card">
+            <div class="card-back">
+                <span>GOLD</span>
+                <strong>✦</strong>
             </div>
-          </div>
-        `;
-        stage.appendChild(cardEl);
-      }
-      saveData();
-    }
+            <div class="card-front" id="card-front">
+                <img id="character-image" src="" alt="">
+                <h2 id="character-name"></h2>
+                <span id="character-rarity"></span>
+            </div>
+        </div>
 
-    function updateUI() {
-      document.getElementById('coin-count').innerText = coins;
-      document.getElementById('total-count').innerText = allCards.length;
-      document.getElementById('col-count').innerText = Object.keys(collection).length;
+        <button id="next-card">RÉVÉLER LA CARTE</button>
+        <p id="card-counter"></p>
+    </div>
 
-      const grid = document.getElementById('collection-grid');
-      grid.innerHTML = '';
-
-      allCards.forEach(card => {
-        const count = collection[card.id] || 0;
-        const div = document.createElement('div');
-        div.className = `mini-card ${count > 0 ? 'owned-' + card.rarity : ''}`;
-        div.style.opacity = count > 0 ? '1' : '0.35';
-        div.innerHTML = `
-          <div style="font-size:2rem">${count > 0 ? card.emoji : '🔒'}</div>
-          <div style="font-weight:bold; font-size:0.9rem; margin-top:5px; color:${count > 0 ? '#fff' : '#737373'}">${count > 0 ? card.name : '???'}</div>
-          <div style="font-size:0.75rem; color:#a3a3a3;">${card.rarity} ${count > 0 ? '(x' + count + ')' : ''}</div>
-        `;
-        grid.appendChild(div);
-      });
-    }
-
-    function resetSave() {
-      if(confirm("Effacer ta collection et recommencer ?")) {
-        localStorage.clear();
-        coins = 500;
-        collection = {};
-        document.getElementById('cards-stage').innerHTML = '';
-        updateUI();
-      }
-    }
-
-    updateUI();
-  </script>
-</body>
-</html>
+    <div id="finished" class="hidden">
+        <h2>BOOSTER TERMINÉ !</h2>
+        <div id="collection"></div>
+        <button onclick="location.reload()">RECOMMENCER</button>
+    </div>
+</section>
