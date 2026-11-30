@@ -42,9 +42,9 @@ const characterLists = {
         "Black Knight", "Omega", "Catalyst", "Renegade Raider",
         "Darth Vader", "Spider-Man", "Iron Man", "Thor",
         "Wolverine", "Deadpool", "Lara Croft", "Kratos",
-        "Master Chief", "Geralt", "Goku", "Vegeta",
-        "Naruto", "Sasuke", "Itachi", "Eren Yeager",
-        "Levi Ackerman", "Jinx", "Vi", "Aang"
+        "Master Chief", "Geralt", "Ghoul Trooper", "Travis Scott",
+        "Galaxy", "Ikonik", "Skull Trooper", "Aerial Assault Trooper",
+        "The Reaper", "Sparkle Specialist", "Elite Agent", "Dark Voyager"
     ],
     "Call of Duty": [
         "Captain Price", "Soap MacTavish", "Ghost", "Gaz",
